@@ -33,3 +33,5 @@ article code{background:#13203a;padding:1px 5px;border-radius:4px}article img{ma
 @media(max-width:1000px){.doc{grid-template-columns:1fr}.toc{display:none}}
 @media(max-width:760px){body{padding-left:0}.side{transform:translateX(-100%);transition:.2s}body.open .side{transform:none}.burger{display:block}
 main{padding:56px 16px 40px}.hero h1{font-size:32px}body.full main{padding:0}iframe.app{height:100vh}}
+article h2.part{font-size:28px;color:var(--gold);border-top:2px solid var(--gold);margin-top:2.6em}
+article h2.part:first-of-type{margin-top:1em}

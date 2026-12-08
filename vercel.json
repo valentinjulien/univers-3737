@@ -1,1 +1,1 @@
-{"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex"}]}]}
+{"redirects":[{"source":"/docs/armes.html","destination":"/docs/armes-armure.html#armes","permanent":true},{"source":"/docs/armure.html","destination":"/docs/armes-armure.html#armure","permanent":true}],"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex"}]}]}

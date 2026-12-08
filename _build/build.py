@@ -7,14 +7,13 @@ ROUTES={"1orabdqpurXw2nr8rHYUJd":"/docs/cultures.html","2FD5vwMFkfgTPiHpWLn1CE":
 "C4DKmXCKK4yQD19B328QGf":"/docs/robots.html","K7RdiMH2Xvdk4z8AxdhMKz":"/docs/theories.html",
 "RyjtYw5EAbveYnDV8akZkk":"/vaisseaux-3d.html","T1oLKGWzu5twbm6KPyK8Kj":"/docs/droit.html",
 "VfN8pkt5Jkg9bY8TFCut7v":"/docs/vaisseaux.html","Aqnp8WnxWXAe3yK13bojcA":"/docs/medecine.html",
-"WRACZQ3MHHiCjjhXhw1tvi":"/docs/armes.html","KMx4zgFEutDBSidVqMrUWa":"/docs/armure.html"}
+"WRACZQ3MHHiCjjhXhw1tvi":"/docs/armes-armure.html#armes","KMx4zgFEutDBSidVqMrUWa":"/docs/armes-armure.html#armure"}
 def relink(s):
     return re.sub(r'https://claude\.ai/artifact/([A-Za-z0-9]+)', lambda m: ROUTES.get(m.group(1), "/"), s)
 # slug, title, short, file, group
 DOCS=[
 ("vaisseaux","Vaisseaux, stations et propulsion par distorsion","Vaisseaux et propulsion","Vaisseaux, stations et propulsion par distorsion.md","Technique"),
-("armes","Armes de 3737 : conception réaliste","Armes","Armes de 3737 conception réaliste.html","Technique"),
-("armure","Armure nano-biotech de 3737","Armure « Égide »","Armure nano-biotech de 3737 conception réaliste.html","Technique"),
+("armes-armure","Armes et armure","Armes et armure",["Armure nano-biotech de 3737 conception réaliste.html","Armes de 3737 conception réaliste.html"],"Technique"),
 ("robots","Robots et IA de l'univers","Robots et IA","Robots et IA de l'univers.html","Technique"),
 ("theories","Théories SF réalistes","Théories SF réalistes","Théories SF réalistes science, statut et usages narratifs.html","Science"),
 ("medecine","Médecine en 3737","Médecine","Médecine en 3737.md","Science"),
@@ -49,6 +48,15 @@ def clean_html(s):
     s=re.sub(r'<span data-atom="mention"[^>]*>.*?</span>','Valentin',s,flags=re.S)
     return relink(s)
 for s,t,sh,f,g in DOCS:
+    if isinstance(f,list):
+        parts=[]
+        for ff,aid in zip(f,["armure","armes"]):
+            fr=clean_html(open(os.path.join(RAW,ff),encoding="utf-8").read())
+            fr=re.sub(r'<h1([^>]*)>',lambda m:'<h2 class="part" id="%s">'%aid,fr,count=1).replace('</h1>','</h2>',1)
+            parts.append(fr)
+        body='<div class="doc"><div id="toc" class="toc"></div><article><h1>%s</h1>%s</article></div>'%(html.escape(t),"\n".join(parts))+TOC_JS
+        open(APP+"/docs/%s.html"%s,"w",encoding="utf-8").write(page(t,s,body,""))
+        continue
     p=os.path.join(RAW,f)
     if f.endswith(".md"):
         md=open(p,encoding="utf-8").read()
@@ -88,12 +96,12 @@ def card(href,title,txt,tag): return f'<a class="card" href="{href}"><span class
 desc={"carte-terre":"Mappemonde de 3737 : mers montées, blocs et capitales.","carte-colonies":"Le voisinage galactique, les colonies et les routes du MG.",
 "vaisseaux-3d":"Les classes de vaisseaux à faire tourner, avec la configuration de saut.","planches":"Les plans à l'échelle de chaque classe."}
 for s,t,src,g in PAGES: cards.append(card("/%s.html"%s,t,desc[s],g))
-dd={"vaisseaux":"Classes, stations orbitales, moteur galactique à 1 000 c.","armes":"Armes individuelles, embarquées, guerre spatiale, droit.","armure":"L'Égide, ses 7 couches et ses variantes.",
+dd={"vaisseaux":"Classes, stations orbitales, moteur galactique à 1 000 c.","armes-armure":"L'Égide et ses 7 couches, puis les armes : individuelles, intégrées, embarquées, guerre spatiale.",
 "robots":"IA étroites, IA de bord, interdits et robots.","theories":"24 théories compatibles avec la physique connue.","medecine":"Cryo, organes, implants, droit génétique.",
 "fiches":"Les exoplanètes réelles colonisées en 3737.","cultures":"Fondateurs, langues, Foi de la Maintenance, corps des colons.","droit":"Métropole, compagnies à charte, traités et conflits.","choix":"Les 80 décisions qui fixent l'univers."}
 for s,t,sh,f,g in DOCS: cards.append(card("/docs/%s.html"%s,sh,dd[s],g))
 home=f'''<header class="hero"><div class="yr">An 3737</div><h1>Encyclopédie de l'univers</h1><p>Hard SF, un seul miracle : le moteur galactique. Tout le reste suit la physique connue. Les dossiers, les cartes et les vaisseaux du roman, au même endroit.</p></header>
 <section class="cards">{''.join(cards)}</section><footer>Univers créé par Valentin · Légende des dossiers : [RÉEL] · [RECHERCHE] · [SPÉCULATIF] · [CHOIX]</footer>'''
 open(APP+"/index.html","w",encoding="utf-8").write(page("Accueil","home",home))
-open(APP+"/vercel.json","w").write('{"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex"}]}]}')
+open(APP+"/vercel.json","w").write('{"redirects":[{"source":"/docs/armes.html","destination":"/docs/armes-armure.html#armes","permanent":true},{"source":"/docs/armure.html","destination":"/docs/armes-armure.html#armure","permanent":true}],"headers":[{"source":"/(.*)","headers":[{"key":"X-Robots-Tag","value":"noindex"}]}]}')
 print("ok")
