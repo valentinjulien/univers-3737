@@ -13,15 +13,15 @@ def relink(s):
 # slug, title, short, file, group
 DOCS=[
 ("vaisseaux","Vaisseaux, stations et propulsion par distorsion","Vaisseaux et propulsion","Vaisseaux, stations et propulsion par distorsion.md","Technique"),
-("armes","Armes de 3737 : conception réaliste","Armes","Armes de 3737 conception réaliste.pdf","Technique"),
+("armes","Armes de 3737 : conception réaliste","Armes","Armes de 3737 conception réaliste.html","Technique"),
 ("armure","Armure nano-biotech de 3737","Armure « Égide »","Armure nano-biotech de 3737 conception réaliste.html","Technique"),
-("robots","Robots et IA de l'univers","Robots et IA","Robots et IA de l'univers.pdf","Technique"),
+("robots","Robots et IA de l'univers","Robots et IA","Robots et IA de l'univers.html","Technique"),
 ("theories","Théories SF réalistes","Théories SF réalistes","Théories SF réalistes science, statut et usages narratifs.html","Science"),
 ("medecine","Médecine en 3737","Médecine","Médecine en 3737.md","Science"),
 ("fiches","Fiches planétaires : les mondes candidats","Fiches planétaires","Fiches planétaires les mondes candidats.md","Mondes"),
 ("cultures","Cultures, langues et biologie des colonies","Cultures et langues","Cultures, langues et biologie des colonies (3737).md","Mondes"),
 ("droit","Droit et géopolitique de l'univers","Droit et géopolitique","Droit et géopolitique de l'univers.md","Mondes"),
-("choix","Choix à faire (tous tranchés)","Les 80 choix","Choix à faire.pdf","Mondes"),
+("choix","Choix à faire (tous tranchés)","Les 80 choix","Choix à faire.html","Mondes"),
 ]
 PAGES=[("carte-terre","La Terre en 3737","carte-3737","Cartes"),("carte-colonies","Carte des colonies","carte-galactique","Cartes"),
 ("vaisseaux-3d","Vaisseaux en 3D","vaisseaux-3d","Vaisseaux"),("planches","Planches des vaisseaux","vaisseaux-illustrations","Vaisseaux")]

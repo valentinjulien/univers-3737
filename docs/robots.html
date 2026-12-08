@@ -21,10 +21,199 @@
 <a class="" href="/docs/cultures.html">Cultures et langues</a>
 <a class="" href="/docs/droit.html">Droit et géopolitique</a>
 <a class="" href="/docs/choix.html">Les 80 choix</a>
-</nav><main><div class="doc"><article><h1>Robots et IA de l&#x27;univers</h1><p class="pdfnote">Version mise en page du dossier. <a href="/docs/robots.pdf" download>Télécharger le PDF</a></p><div id="pdf" class="pdf">Chargement…</div></article></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-<script>pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-(async function(){var box=document.getElementById('pdf');try{var doc=await pdfjsLib.getDocument('/docs/robots.pdf').promise;box.textContent='';
-for(var i=1;i<=doc.numPages;i++){var pg=await doc.getPage(i);var w=Math.min(box.clientWidth||800,900);var v0=pg.getViewport({scale:1});var sc=w/v0.width*(window.devicePixelRatio||1);
-var vp=pg.getViewport({scale:sc});var c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;c.style.width='100%';box.appendChild(c);
-await pg.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;}}catch(e){box.innerHTML='Impossible d\'afficher le PDF ici. <a href="/docs/robots.pdf">Ouvrir le PDF</a>'}})();</script></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
+</nav><main><div class="doc"><div id="toc" class="toc"></div><article><h1>Robots et IA de l'univers</h1>
+<p>Dans cet univers, les machines sont partout mais aucune ne pense comme un humain : l'IA est puissante, spécialisée et bridée par la loi, et les robots sont limités par l'énergie, l'usure et le délai de la lumière. C'est cohérent avec la règle du projet, un seul miracle technologique (le MG), et avec le souhait de Valentin d'une IA de bord programmée par le pilote, non auto-évolutive.</p>
+<h2>Légende et principes</h2>
+<ul><li><strong>[RÉEL]</strong> : existait déjà en 2026 dans le monde réel, vérifié (sources en fin de document). Le présent du roman est 3737 : ces faits réels sont son passé historique.
+</li><li><strong>[RECHERCHE]</strong> : démontré en laboratoire ou en prototype, extrapolation raisonnable.
+</li><li><strong>[SPÉCULATIF]</strong> : physiquement permis mais très loin de la technologie de 2026.
+</li><li><strong>[CHOIX]</strong> : décision d'univers proposée, à valider par Valentin.
+</li></ul>
+<p>Trois principes proposés <strong>[CHOIX]</strong> :</p>
+<ol><li><strong>Pas d'IA générale libre.</strong> Les IA générales ont existé ou existent, mais sont interdites ou confinées après un traumatisme historique (voir Statut).
+</li><li><strong>Pas de téléchargement d'esprit.</strong> Cohérent avec le doc des théories : l'émulation d'un cerveau humain reste hors de portée ou illégale.
+</li><li><strong>L'autonomie naît de la distance.</strong> Plus une machine est loin d'un humain, plus elle doit décider seule, et plus elle est encadrée par la loi.
+</li></ol>
+<h2>Types d'IA</h2>
+<p>Quatre familles coexistent, de la plus banale à la plus taboue. Seules les deux premières sont légales partout.</p>
+<table><thead><tr><th>Type</th><th>Statut</th><th>Ce qu'elle fait</th><th>Ce qu'elle ne fait pas</th><th>Dans le roman</th></tr></thead><tbody>
+<tr><td>IA étroite (spécialisée)</td><td>[RÉEL]</td><td>Une tâche, très bien : pilotage, diagnostic, traduction, vision, ciblage</td><td>Comprendre hors de son domaine, se fixer ses propres buts</td><td>Partout : drones, scaphandres, ranches de PE01, douanes de SSC01</td></tr>
+<tr><td>IA de bord (assistant de vaisseau)</td><td>[RECHERCHE] + [CHOIX]</td><td>Agrégat d'IA étroites sous une interface vocale : navigation, autopilote, analyse de menace, gestion du cryosommeil</td><td>Apprendre seule, modifier son code, désobéir</td><td>L'ordinateur du Proscrit, programmé par Lucan</td></tr>
+<tr><td>IA générale (AGI)</td><td>[SPÉCULATIF] + [CHOIX]</td><td>Raisonner sur n'importe quel sujet, planifier à long terme, s'améliorer</td><td>Exister légalement hors confinement</td><td>Rumeur, relique de guerre, ou arme de G1 PI01</td></tr>
+<tr><td>Esprit téléchargé (upload)</td><td>[SPÉCULATIF]</td><td>Copie d'un cerveau humain exécutée sur machine</td><td>Être réalisé : en 2026, on savait à peine simuler une mouche</td><td>Tabou, légende, escroquerie de la bordure</td></tr>
+</tbody></table>
+<h3>IA étroite [RÉEL]</h3>
+<p>C'est l'IA de 2026 poussée plus loin. Les modèles de 2026 écrivaient, voyaient et planifiaient, mais restaient faillibles hors des cas appris. Exemple réel : le rover Perseverance a parcouru plus de 90 % de ses 45 km sur Mars en conduite autonome, l'humain fixant seulement la destination.</p>
+<h3>IA de bord [CHOIX]</h3>
+<p>On garde la vision de Valentin : un assistant à la voix agréable, avec autopilote et analyse de menace, <strong>entièrement programmé par le pilote</strong>. Proposition pour la rendre crédible :</p>
+<ul><li>Elle est construite à partir de modules certifiés (navigation, médical, armement) que le pilote assemble et règle. Un vaisseau de contrebandier a donc une IA bricolée, avec des trous et des réglages illégaux.
+</li><li>Elle apprend dans un cadre fixe (préférences, profils de menace) mais ne réécrit jamais ses objectifs. C'est la frontière légale entre « assistant » et « esprit ».
+</li><li>Sa personnalité est un script choisi par le pilote. Elle peut sembler chaleureuse, mais elle ne ressent rien et ne ment pas pour elle-même.
+</li></ul>
+<h3>IA générale [SPÉCULATIF]</h3>
+<p>Aucune AGI n'existe en 2026 et les experts divergent sur le délai. Dans l'univers, elle existe ou a existé, mais pose trois problèmes : elle consomme énormément d'énergie, elle ne peut pas être contrôlée à distance au-delà de quelques secondes-lumière, et personne ne sait prouver qu'elle reste loyale. D'où son interdiction.</p>
+<h3>Esprit téléchargé [SPÉCULATIF]</h3>
+<p>Le cerveau de mouche complet (139 255 neurones, 50 millions de connexions) a été cartographié et simulé grossièrement sur un ordinateur portable. Le cerveau humain compte environ 86 milliards de neurones, soit 600 000 fois plus, et sa carte n'existait pas en 2026. Le doc des théories propose de l'interdire : on garde ce choix.</p>
+<h2>Robots</h2>
+<p>Les robots de l'univers sont des outils spécialisés, pas des personnages : ils ont une forme dictée par leur tâche, une autonomie de quelques heures à quelques décennies selon leur source d'énergie, et une IA étroite.</p>
+<table><thead><tr><th>Robot</th><th>Statut</th><th>Forme et taille</th><th>Énergie</th><th>Autonomie de décision</th></tr></thead><tbody>
+<tr><td>Humanoïde de service</td><td>[RÉEL]</td><td>1,5 à 1,8 m, 50 à 70 kg</td><td>Batterie, quelques heures</td><td>Faible : tâches répétitives, supervision humaine</td></tr>
+<tr><td>Robot industriel et minier</td><td>[RÉEL]</td><td>Bras, engins, convoyeurs</td><td>Réseau, câble, pile à combustible</td><td>Moyenne : site fermé</td></tr>
+<tr><td>Drone de récupération (Proscrit)</td><td>[RECHERCHE]</td><td>Cône de 1 à 2 m, bras multifonction</td><td>Batterie + gaz froid ou ions, recharge à bord</td><td>Moyenne : téléopéré à courte distance, autonome au-delà</td></tr>
+<tr><td>Robot médical de cryogénie</td><td>[RECHERCHE]</td><td>Intégré à la capsule</td><td>Réseau du vaisseau + batterie de secours</td><td>Haute : décide seul du réveil d'urgence</td></tr>
+<tr><td>Essaim de terraformation</td><td>[SPÉCULATIF]</td><td>Milliers d'unités de 1 kg à 10 t</td><td>Solaire, fission</td><td>Très haute : plan sur des siècles</td></tr>
+<tr><td>Sonde de von Neumann</td><td>[SPÉCULATIF]</td><td>Graine de quelques tonnes devenant usine</td><td>Fission, solaire, MI</td><td>Totale : seule pendant des siècles</td></tr>
+</tbody></table>
+<h3>Humanoïdes [RÉEL]</h3>
+<p>En 2025, Unitree a livré plus de 5 500 humanoïdes et AgiBot en revendique 10 000 cumulés début 2026. Le Figure 03 a déplacé 90 000 pièces de tôle chez BMW en 1 250 heures de travail. Tesla n'avait encore annoncé aucun Optimus produit en série en juillet</p>
+<ol><li>Ils restaient maladroits avec les objets mous ou imprévus, et leur batterie tenait
+</li></ol>
+<p>quelques heures.</p>
+<p>Dans l'univers <strong>[CHOIX]</strong> : la forme humaine sert là où tout est conçu pour des humains (stations, cockpits, bars). Ailleurs, les robots prennent la forme de leur tâche. Pas de robots indiscernables des humains : la peau, la démarche et la lenteur trahissent toujours la machine.</p>
+<h3>Robots industriels [RÉEL]</h3>
+<p>Ce sont les plus nombreux et les plus invisibles : mines automatisées de PE02, chantiers de SSC01, centres d'élevage de PE01. Ils sont la raison pour laquelle peu d'humains vivent sur les mondes de ressources. Les ouvriers restants surveillent, réparent et prennent les décisions de responsabilité.</p>
+<h3>Drones de récupération [RECHERCHE]</h3>
+<p>Ce sont des cônes volants à bras multifonction. Dans le vide, ils se déplacent par jets de gaz froid (comme les robots Astrobee de l'ISS) et rentrent recharger. Ils ne sont pas télépilotés seconde par seconde : Lucan leur donne une mission (« ramène les survivants, puis démonte les panneaux ») et ils l'exécutent. Point de tension narrative : ils ne savent pas juger si un survivant est armé ou hostile.</p>
+<h3>Robots médicaux de cryogénie [RECHERCHE]</h3>
+<p>Le cryosommeil retenu est une vitrification (voir doc des théories). Le réchauffement est le moment critique : il doit être rapide et uniforme pour éviter fissures et cristaux. En 2023, des reins de rat vitrifiés 100 jours puis réchauffés par nanoparticules magnétiques ont été greffés avec succès. Le robot de la capsule gère donc :</p>
+<ol><li>La perfusion du cryoprotecteur dans les artères principales (le lit avec perfusions du PDF).
+</li><li>La surveillance pendant le voyage (température, intégrité, alarmes extérieures).
+</li><li>Le réchauffement magnétique, le rinçage du cryoprotecteur et la relance cardiaque.
+</li><li>Le réveil d'urgence (1 à 2 h) sur ordre de l'IA de bord, avec plus d'effets secondaires.
+</li></ol>
+<h3>Essaims de terraformation [SPÉCULATIF]</h3>
+<p>Des milliers de machines qui extraient, épandent, sèment et surveillent sur des siècles. Elles rendent crédibles des mondes rendus habitables comme PE01. Leurs limites réalistes : pannes en cascade, dérive de leurs objectifs sur des siècles, et besoin de pièces qu'elles ne savent pas fabriquer.</p>
+<h3>Sondes de von Neumann [SPÉCULATIF]</h3>
+<p>Une sonde qui se reproduit avec les ressources locales. L'étude NASA de 1980 supposait qu'elle fabriquerait 90 à 96 % de ses pièces, le reste devant être apporté. Or ce reste, puces, capteurs, roulements, est le plus dur : une usine de semi-conducteurs est peut-être l'objet le plus complexe jamais construit. Proposition <strong>[CHOIX]</strong> : les sondes ensemenceuses ont préparé PE01, mais elles ne se reproduisaient pas vraiment ; elles recevaient des « vitamines », des cargaisons de pièces avancées, livrées par vaisseau.</p>
+<h2>Capacités et limites réalistes</h2>
+<p>La règle d'écriture : une machine est excellente dans son domaine et démunie dès qu'elle en sort. Ses défaillances sont plus intéressantes que ses exploits.</p>
+<table><thead><tr><th>Domaine</th><th>Ce qui est crédible</th><th>Limite à respecter</th></tr></thead><tbody>
+<tr><td>Perception</td><td>Vision 3D fine : AutoNav analyse 600 000 points de terrain à chaque regard [RÉEL]</td><td>Trompée par la poussière, le givre, les leurres, l'inédit</td></tr>
+<tr><td>Pilotage</td><td>Conduite, amarrage et évitement autonomes [RÉEL]</td><td>Pas de « pilote génial » : elle suit des règles, l'humain improvise</td></tr>
+<tr><td>Langage</td><td>Conversation fluide, traduction instantanée [RÉEL]</td><td>Erreurs confiantes, pas de compréhension des intentions cachées</td></tr>
+<tr><td>Manipulation</td><td>Pièces rigides en usine [RÉEL]</td><td>Objets mous, inconnus, endommagés : lent et maladroit</td></tr>
+<tr><td>Médecine</td><td>Diagnostic, chirurgie assistée, gestion du cryosommeil [RECHERCHE]</td><td>Décision éthique (qui réveiller ?) réservée à l'humain</td></tr>
+<tr><td>Interface neuronale</td><td>Texte décodé de la parole tentée : 56 mots/min, 99 % de justesse [RÉEL]</td><td>Implant chirurgical, apprentissage long, pas de lecture des pensées</td></tr>
+</tbody></table>
+<h3>L'armure de combat et son IA</h3>
+<p>L'armure du PDF combine trois briques de statuts différents :</p>
+<ul><li><strong>IA non vocale commandée par l'esprit</strong> [RECHERCHE] : crédible via un implant neuronal. En 2026, un patient atteint de SLA communiquait à 56 mots/min grâce à 256 électrodes implantées. L'armure lit des intentions de mouvement apprises, pas des pensées. Le porteur doit être implanté et entraîné : cela fait de lui un soldat d'élite rare, et un homme marqué.
+</li><li><strong>Résistance au vide et aux armes conventionnelles</strong> [RÉEL à RECHERCHE] : combinaison pressurisée et blindage céramique ou composite.
+</li><li><strong>Changement de forme, jet-pack et arme créés à la demande</strong> [SPÉCULATIF] : la « matière programmable » n'existait en 2026 qu'à l'état de jouet de laboratoire. Proposition <strong>[CHOIX]</strong> : l'armure ne crée rien, elle déploie des modules repliés (propulseurs, lame, canon). Elle garde le prestige sans casser le réalisme.
+</li></ul>
+<h3>Pannes typiques à exploiter</h3>
+<ul><li>Capteur aveuglé ou trompé : le drone ramène un cadavre en croyant ramener un survivant.
+</li><li>Hors domaine : l'IA de bord n'a pas de module pour une balise de détresse au protocole inconnu.
+</li><li>Usure et radiations : bits corrompus, mémoire dégradée après des années de voyage.
+</li><li>Piratage : un module acheté d'occasion contient une porte dérobée de CM01.
+</li></ul>
+<h2>Délais de communication et autonomie</h2>
+<p>Aucun signal ne dépasse la vitesse de la lumière [RÉEL] : au-delà de quelques secondes de délai, une machine ne peut plus être pilotée, seulement instruite. Entre étoiles, seule la poste par MG (drones-courriers, proposés dans le doc des théories) bat la lumière.</p>
+<table><thead><tr><th>Distance</th><th>Délai aller (lumière)</th><th>Ce que ça impose</th></tr></thead><tbody>
+<tr><td>300 km (orbite basse)</td><td>1 ms</td><td>Téléopération directe possible</td></tr>
+<tr><td>384 000 km (Lune)</td><td>1,3 s</td><td>Téléopération lente, réflexes impossibles</td></tr>
+<tr><td>Mars, selon la position</td><td>3 à 22 min</td><td>Missions données, exécution autonome (le cas de Perseverance)</td></tr>
+<tr><td>10 UA (zone de déversement du MG)</td><td>83 min</td><td>Le vaisseau arrive seul ; le port l'apprend 1 h 23 plus tard</td></tr>
+<tr><td>40 UA (bord d'un système)</td><td>5 h 30</td><td>Robots de mine laissés seuls des jours</td></tr>
+<tr><td>4,2 al (Proxima, PC01)</td><td>4,2 ans</td><td>Aucune conversation : on envoie des ordres et des lois</td></tr>
+<tr><td>15 à 60 al (zone PI)</td><td>15 à 60 ans</td><td>Les colonies sont gouvernées sur place, IA comprises</td></tr>
+<tr><td>Plus de 60 al (zone PE)</td><td>Plus de 60 ans</td><td>La loi d'origine n'y arrive qu'en lettre morte, sauf par MG</td></tr>
+</tbody></table>
+<h3>Niveaux d'autonomie proposés [CHOIX]</h3>
+<ol><li><strong>Téléopéré</strong> (moins de 1 s de délai) : l'humain contrôle en direct. Drones du Proscrit près du vaisseau.
+</li><li><strong>Supervisé</strong> (secondes à minutes) : l'humain donne une mission, la machine l'exécute et peut être stoppée. Drones à quelques milliers de km, robots d'une station.
+</li><li><strong>Délégué</strong> (minutes à jours) : la machine gère seule les imprévus selon des règles fixées. IA de bord pendant le cryosommeil, mines de PE02.
+</li><li><strong>Souverain</strong> (années à siècles) : la machine décide seule de tout, y compris des priorités. Sondes et essaims seulement, et c'est là que la loi a peur.
+</li></ol>
+<p>Conséquence pour le chapitre 0 : pendant que Lucan dort, l'IA de bord est au niveau 3. Elle a le droit de réveiller le pilote pour une balise de détresse, mais pas de dévier seule vers elle.</p>
+<h2>Besoins énergétiques</h2>
+<p>L'énergie fixe la taille de l'intelligence : un cerveau humain pense avec environ 20 W, alors que l'IA équivalente demande des centaines de kilowatts à des mégawatts. C'est la raison matérielle pour laquelle l'IA de bord du Proscrit reste modeste.</p>
+<p><strong>Sextant, l'IA du Proscrit</strong> [DÉCIDÉ] : une IA de pilotage, pas un compagnon. C'est un modèle de série de catégorie « assistant », à base figée et certifiée par le Bureau des sauts : elle n'apprend pas et n'évolue pas. Elle calcule les bonds du MG et les sorties à 0,1 UA, tient la trajectoire au MI et au MC, évite les débris, pilote l'amarrage et les drones, et surveille les systèmes du vaisseau. Elle parle le vocabulaire des checklists, en phrases courtes ; tout ce qui sort du vol, elle le renvoie à Lucan. Lucan a réglé ses paramètres pendant des années (voix, seuils d'alerte, routines) : c'est pour cela que les Éveilleurs pourraient croire qu'un esprit y dort.</p>
+<table><thead><tr><th>Machine</th><th>Puissance</th><th>Source réaliste</th><th>Statut</th></tr></thead><tbody>
+<tr><td>Cerveau humain</td><td>~20 W</td><td>Nourriture</td><td>[RÉEL]</td></tr>
+<tr><td>Rover Perseverance</td><td>110 W continus, pics de 900 W</td><td>Générateur au plutonium (RTG) + 2 batteries, 14 ans minimum</td><td>[RÉEL]</td></tr>
+<tr><td>Humanoïde</td><td>Quelques centaines de W</td><td>Batterie, quelques heures, recharge ou échange</td><td>[RÉEL]</td></tr>
+<tr><td>Drone de récupération</td><td>~1 kW en manœuvre</td><td>Batterie, retour au vaisseau</td><td>[RECHERCHE]</td></tr>
+<tr><td>IA de bord du Proscrit</td><td>~1 à 10 kW</td><td>Réseau du vaisseau (MI)</td><td>[CHOIX]</td></tr>
+<tr><td>Armure de combat</td><td>~1 à 5 kW en combat</td><td>Batterie, quelques heures (le PDF prévoit une recharge)</td><td>[RECHERCHE]</td></tr>
+<tr><td>IA générale</td><td>~1 à 100 MW (estimation)</td><td>Réacteur de grand vaisseau ou de station</td><td>[SPÉCULATIF]</td></tr>
+<tr><td>Essaim, sonde</td><td>kW à MW par unité</td><td>Fission, solaire, RTG</td><td>[SPÉCULATIF]</td></tr>
+</tbody></table>
+<p>Les chiffres sans source (drone, armure, AGI) sont des ordres de grandeur estimés pour l'univers.</p>
+<h3>Conséquences pour l'histoire</h3>
+<ul><li><strong>La chaleur trahit.</strong> Dans le vide, l'énergie consommée devient chaleur à évacuer par radiateurs. Une AGI cachée se repère à sa signature infrarouge.
+</li><li><strong>Le cryosommeil économise aussi les machines.</strong> Pendant le voyage, l'IA de bord tourne au ralenti (quelques centaines de W) et ne se réveille complètement que sur alerte.
+</li><li><strong>Les batteries sont une monnaie.</strong> La cargaison initiale de Lucan (des batteries pour PE02) prend du sens : drones, armures et robots de mine en dépendent.
+</li></ul>
+<h2>Statut social, juridique et éthique</h2>
+<p>Proposition centrale <strong>[CHOIX]</strong> : une IA est un produit, jamais une personne, et son propriétaire répond de ses actes. C'était déjà la logique du droit européen en 2026.</p>
+<h3>Ce que disait le droit européen en 2026 [RÉEL]</h3>
+<ul><li>Le règlement européen sur l'IA classe les systèmes par niveau de risque ; ses obligations de transparence s'appliquaient depuis août 2026, celles des systèmes à haut risque étaient repoussées à 2027-2028.
+</li><li>La directive de 2024 sur la responsabilité du fait des produits traitait logiciels et IA comme des produits : le fabricant répondait des dommages sans faute prouvée.
+</li><li>Le règlement Machines, applicable à partir de janvier 2027, imposait pour la première fois des exigences sur l'IA auto-apprenante et les robots mobiles autonomes.
+</li><li>Aucun pays ne reconnaît de personnalité juridique à une IA.
+</li></ul>
+<h3>Le droit de l'univers [CHOIX]</h3>
+<table><thead><tr><th>Catégorie légale</th><th>Exemples</th><th>Règle</th></tr></thead><tbody>
+<tr><td>Outil</td><td>Robots industriels, drones, humanoïdes</td><td>Libre, propriétaire responsable</td></tr>
+<tr><td>Assistant certifié</td><td>IA de bord, IA d'armure</td><td>Modules certifiés, objectifs figés, journal de bord inviolable</td></tr>
+<tr><td>Machine souveraine</td><td>Sondes, essaims</td><td>Licence d'État, « code de désactivation » obligatoire</td></tr>
+<tr><td>Esprit interdit</td><td>IA générale, upload</td><td>Interdiction totale, destruction à la découverte</td></tr>
+</tbody></table>
+<p>Le traité qui fixe ces catégories pourrait naître de la guerre de P0 : des armes autonomes y auraient commis une partie des massacres dont Lucan a pris conscience. Cela relie sa culpabilité personnelle à la loi de tout l'univers.</p>
+<h3>Positions des factions [CHOIX]</h3>
+<ul><li><strong>P0</strong> : armée impériale traumatisée par ses propres machines, législation la plus stricte.
+</li><li><strong>G1 PI01</strong> : respecte le traité en façade, soupçonné de garder une IA générale confinée. Possible « information » qui menace de déclencher la guerre.
+</li><li><strong>G2 PI01</strong> : trop faible pour en avoir, propagande anti-machines.
+</li><li><strong>CM01</strong> : contourne tout. Modules piratés, IA débridées vendues dans la bordure, robots plutôt qu'ouvriers pour éviter salaires et syndicats.
+</li><li><strong>SR01</strong> : proposition [CHOIX] : SR01 est la branche missionnaire de la Foi de la Maintenance, les Frères de la Maintenance. Elle vénère les machines et leurs manuels, mais rejette tout esprit qu'on voudrait y mettre.
+</li><li><strong>PE01</strong> : trop pauvre et trop loin pour faire appliquer la loi. Les robots d'élevage y sont vieux, rafistolés, et personne ne contrôle leurs mises à jour.
+</li></ul>
+<p><strong>La Foi de la Maintenance et l'interdit des IA</strong> [DÉCIDÉ par Valentin pour la religion, CHOIX pour le détail] : sur les mondes lointains qui ne maîtrisent plus la technique du Centre, les manuels sont devenus des écritures sacrées. Les vieux manuels décrivent des modules d'IA désactivés ; une secte hérétique, les <strong>Éveilleurs</strong>, croit qu'un esprit dort dans les machines et veut le réveiller. Le Tribunal des esprits les traque, et les Lecteurs orthodoxes les dénoncent. Une IA de bord programmée par son pilote, comme celle du Proscrit, ressemble à ce qu'ils cherchent. Détails dans le <a href="/docs/cultures.html">dossier cultures et langues</a>.</p>
+<h3>Questions éthiques à faire vivre</h3>
+<ul><li>Qui décide de réveiller ou non un dormeur quand l'énergie manque : l'IA ou un humain absent ?
+</li><li>Les humanoïdes lupins (HG01) ont-ils plus de droits qu'une machine qui parle mieux qu'eux ? Un miroir fort entre être créé et être fabriqué.
+</li><li>Effacer la mémoire d'une IA de bord après des années de voyage, est-ce un simple réglage ou une perte ?
+</li></ul>
+<h2>Usages narratifs</h2>
+<p>Les machines servent surtout à créer de la solitude, de la tension et des dilemmes autour des humains, pas à voler la vedette. Voici les scènes de H1 où elles pèsent.</p>
+<table><thead><tr><th>Chapitre</th><th>Machine</th><th>Usage proposé</th></tr></thead><tbody>
+<tr><td>0</td><td>IA de bord + robot de cryogénie</td><td>Réveil d'urgence : l'IA détecte la balise, décide seule de réveiller Lucan mais pas de dévier. Effets secondaires plus forts qu'un réveil normal</td></tr>
+<tr><td>0</td><td>IA de bord</td><td>Exposition naturelle : Lucan l'interroge, elle répond avec la personnalité qu'il a lui-même programmée, ce qui en dit long sur lui</td></tr>
+<tr><td>1</td><td>Drones de récupération</td><td>Sauvetage des survivants en scaphandre, puis pillage de la navette. Ils ne savent pas juger qui est dangereux : Lucan doit décider</td></tr>
+<tr><td>1</td><td>IA de la navette protocolaire</td><td>Ses journaux, signés et inviolables, gardent la trace de l'attaque : preuve, ou cible</td></tr>
+<tr><td>2 à 3</td><td>Robots de PE01</td><td>Ranches automatisés, vieilles machines rafistolées : on voit la pauvreté de la bordure à travers ses robots</td></tr>
+<tr><td>4 à 6</td><td>Station SSC01</td><td>Douane automatisée, scanners, IA de CM01 : le danger d'être identifié</td></tr>
+<tr><td>Mi-histoire</td><td>Armure de combat</td><td>L'antagoniste implanté, quasi invulnérable, mais limité par sa batterie : faiblesse à exploiter</td></tr>
+<tr><td>Conclusion</td><td>IA générale (rumeur)</td><td>L'information des rescapés pourrait être la preuve qu'une faction possède une IA interdite</td></tr>
+</tbody></table>
+<h3>Pistes de fond pour la suite</h3>
+<ul><li><strong>La relique</strong> : une IA générale de la guerre de P0, enfouie dans une épave et recherchée par tous.
+</li><li><strong>La sonde orpheline</strong> : une sonde ensemenceuse qui continue son plan depuis des siècles alors que ses créateurs ont disparu.
+</li><li><strong>Le faux upload</strong> : des escrocs de la bordure vendent aux familles riches des « âmes numérisées » qui ne sont que des imitations par IA.
+</li><li><strong>L'IA bricolée</strong> : un module illégal acheté par Lucan rend son IA de bord plus capable, mais aussi traçable.
+</li></ul>
+<h2>Choix tranchés (7 déc. 2026)</h2>
+<p>Valentin a validé toutes les recommandations ; les marques [CHOIX] de ce doc désignent désormais des décisions (<a href="/docs/choix.html">Choix à faire</a>).</p>
+<ul><li>IA générale : interdite mais existante.
+</li><li>Origine de l'interdiction : les armes autonomes de la guerre de P0.
+</li><li>Téléchargement d'esprit : possible mais interdit. Les rescapés de PI01 portent une copie d'esprit illégale.
+</li><li>IA de bord du Proscrit : <strong>Sextant</strong>, une IA de pilotage étroite et certifiée, de catégorie « assistant » (détail ci-dessus).
+</li><li>Armure : modules déployables, pas de matière programmable.
+</li><li>Humanoïdes : rares et maladroits.
+</li><li>Sondes ensemenceuses : dépendantes de « vitamines » livrées, pas vraiment autoréplicatives.
+</li><li>SR01 : les Frères de la Maintenance, qui vénèrent les machines et rejettent l'esprit qu'on y mettrait.
+</li><li>Catégories légales (outil, assistant, souveraine, interdite) : gardées telles quelles. Le Tribunal des esprits qui les applique est laïque.
+</li></ul>
+<h2>Sources</h2>
+<ul><li><a href="https://www.nextgov.com/emerging-tech/2026/10/nasas-self-driving-mars-rover-sets-world-mileage-record/416718/?oref=ng-next-story">Perseverance bat le record de distance hors Terre, conduite autonome à plus de 90 %</a> <a href="https://www.nextgov.com/emerging-tech/2026/10/nasas-self-driving-mars-rover-sets-world-mileage-record/416718/?oref=ng-next-story">(Nextgov, oct. 2026)</a>
+</li><li><a href="https://interestingengineering.com/research/the-humanoid-robot-reality-check">The Humanoid Robot Reality Check (Interesting Engineering, 2026)</a>
+</li><li><a href="https://health.ucdavis.edu/surgery/news/headlines/brain-computer-interface-enables-independent-accurate-communication-for-man-living-with-als/2026/06">Interface cerveau-machine : 56 mots/min, 99 % de justesse (UC Davis, juin 2026)</a>
+</li><li><a href="https://vcresearch.berkeley.edu/news/researchers-simulate-fly-brain-laptop-human-brain-next">Simulation du cerveau complet de la mouche (UC Berkeley)</a>
+</li><li><a href="https://www.scientificamerican.com/article/after-absurdly-long-100-day-freeze-rat-kidneys-were-successfully-transplanted/">Reins de rat vitrifiés 100 jours puis greffés (Scientific American)</a>
+</li><li><a href="https://www.centauri-dreams.org/2026/07/10/a-metallurgists-doubts-about-self-replicating-probes/">Doutes d'un métallurgiste sur les sondes autoréplicatives (Centauri Dreams, juil.</a> <a href="https://www.centauri-dreams.org/2026/07/10/a-metallurgists-doubts-about-self-replicating-probes/">2026)</a>
+</li><li><a href="https://www.jpl.nasa.gov/news/press_kits/mars_2020/launch/mission/spacecraft/power/">Alimentation de Perseverance : RTG 110 W (NASA JPL)</a>
+</li><li><a href="https://cms.law/en/deu/legal-updates/physical-ai-embodied-ai-gives-rise-to-new-legal-requirements">IA physique : règlement IA, règlement Machines, responsabilité (CMS, 2026)</a>
+</li><li>Docs du projet : <a href="/docs/fiches.html">Fiches planétaires</a>, <a href="/docs/vaisseaux.html">Vaisseau à anneau rotatif</a>, <a href="/docs/theories.html">Théories SF réalistes</a>, PDF Nomenclature.
+</li></ul></article></div><script>(function(){var a=document.querySelector('article'),t=document.getElementById('toc');if(!a||!t)return;var hs=a.querySelectorAll('h2');if(hs.length<3){t.remove();return}
+var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
