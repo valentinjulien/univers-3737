@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La Terre en 3737</title>
+<meta name="claude:search" content="Mappemonde interactive de la Terre en l'an 3737 pour un roman de science-fiction : grands blocs, nations anciennes, nouveaux États du Grand Nord et côtes redessinées par la montée des eaux. On choisit un niveau de la mer, on zoome et on survole chaque État. Planche d'atlas en projection Equal Earth avec légende en français.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,600;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: une planche d'atlas savant, sobre, précise, écrite pour un romancier.
+   IDEA: la planche politique d'un atlas imprimé en 3737, avec cartouche et légende.
+   PICTURE: la mappemonde elle-même, pleine largeur, mers montantes réglables.
+   COLOUR and TYPE: mer gris-bleu, terres de papier, un rouge pour les nations anciennes, aplats sourds pour les blocs; Spectral pour la lettre d'atlas, Source Sans pour le texte.
+   LAYOUT: titre et constat, barre de réglage, carte, puis légende, fiche, villes, méthode et sources. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4ee,#11181b);--ink:light-dark(#1d2326,#e7e4dc);--mute:light-dark(#5d666a,#9aa4a7);
+--sea:light-dark(#b9cfd5,#0f2c36);--sea2:light-dark(#9fbcc4,#1a4250);--land:light-dark(#dcd6c9,#3b3a35);--line:light-dark(#fffdf8,#151b1d);
+--flood:light-dark(#2f6f86,#5fb0c8);--inond:light-dark(#5b9fd1,#2e78b0);--panel:light-dark(#ffffff,#192226);--rule:light-dark(#d9d4c8,#2c383c);--acc:#b3263a;--hot:light-dark(#c2452d,#ff8a6a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:24px;margin-bottom:10px}h3{font-size:17px;margin:0 0 6px}
+a{color:inherit}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}
+.wrap{max-width:1400px;margin:0 auto}
+header .lede{max-width:70ch;color:var(--mute);margin:10px 0 0;font-size:17px}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:18px 0 10px}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg button{font:inherit;font-size:15px;border:0;background:none;color:var(--ink);padding:0 14px;min-height:44px;cursor:pointer;border-left:1px solid var(--rule)}
+.seg button:first-child{border-left:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+button:focus-visible,label:focus-within{outline:2px solid var(--acc);outline-offset:2px}
+.tog{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}.tog label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--acc)}
+.kpi{font-size:15px;color:var(--mute)}.kpi b{color:var(--ink);font-size:20px;font-family:Spectral,serif;white-space:nowrap}
+.mapbox{position:relative;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--bg);aspect-ratio:2000/990;min-height:300px;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:grab;display:block}#map.drag{cursor:grabbing}
+#map .e{stroke:var(--line);stroke-width:.7;vector-effect:non-scaling-stroke;transition:filter .15s}
+#map .mos{stroke:none}
+#map path[data-id=eur],#map path[data-id=prt],#map path[data-id=dnk],#map path[data-id=nor],#map path[data-id=grc]{stroke:#5d7fb8}
+#map .e:hover,#map .e.sel{filter:brightness(1.12) saturate(1.15);stroke:var(--ink);stroke-width:1.4}
+#map .cap text{fill:light-dark(#1d2326,#f2efe8)}
+#map text{font-family:Spectral,Georgia,serif;pointer-events:none;paint-order:stroke;stroke:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.6));stroke-width:3px;stroke-linejoin:round;fill:light-dark(#1d2326,#f2efe8);text-anchor:middle}
+#map text.bloc{font-weight:600;letter-spacing:.02em}#map text.surv,#map text.eurm{font-style:italic}
+.zoom{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+#tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:8px 11px;font-size:14px;max-width:260px;box-shadow:0 6px 20px rgba(0,0,0,.18);opacity:0;transition:opacity .12s}
+#tip b{font-family:Spectral,serif;font-size:16px;display:block}
+.cartouche{position:absolute;left:12px;bottom:10px;font:italic 13px Spectral,serif;color:var(--mute);background:color-mix(in srgb,var(--bg) 80%,transparent);padding:4px 8px;border-radius:6px}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:1000px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.leg{list-style:none;margin:0;padding:0;font-size:15px}.leg li{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--rule);cursor:pointer}
+.leg li:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.sw{flex:none;width:22px;height:16px;border-radius:3px;margin-top:3px;border:1px solid color-mix(in srgb,var(--ink) 20%,transparent)}
+.cat{font:600 14px "Source Sans 3",sans-serif;color:var(--mute);margin:14px 0 2px}
+#card{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px 18px}
+#card .meta{color:var(--mute);font-size:14px;margin:4px 0 8px}
+.tag{font-size:13px;font-weight:600;color:var(--acc);white-space:nowrap}
+.cities{font-size:15px;columns:2;column-gap:20px}.cities .small{white-space:nowrap}.cities div{break-inside:avoid;display:flex;gap:8px;align-items:center;padding:2px 0}
+.dot{flex:none;width:11px;height:11px;border-radius:50%;border:2px solid var(--ink)}
+.notes{max-width:78ch}.notes li{margin:4px 0}.small{font-size:14px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}td.n{text-align:right;white-space:nowrap}
+@media(max-width:600px){.cities{columns:1}.cartouche{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band wrap">
+<h1>La Terre en 3737 : le Concert terrestre et ses côtes nouvelles</h1>
+<p class="lede">Dix-sept siècles après 2026, les frontières suivent les montagnes, les fleuves et les déserts, et les noms ont dérivé avec les langues. On y trouve sept grands blocs, dix nations anciennes (dont quatre devenues provinces de la Fédération européenne), trois nations retrouvées, trois États neufs dans le Grand Nord réchauffé, une dizaine de petits États qui passent tes critères de longévité, des voisins faibles annexés pour la richesse de leur sol, et des îles basses rayées de la carte. Les côtes suivent la montée des mers prévue par le GIEC sur deux millénaires. Les pays riches endiguent leurs métropoles et leurs deltas ; les autres reculent. Survolez un territoire pour sa fiche.</p>
+<div class="bar">
+ <div class="kpi" id="kpi"></div>
+</div>
+<div class="tog">
+ <label><input type="checkbox" id="tLost" checked> Terres inondées</label>
+ <label><input type="checkbox" id="tCap" checked> Capitales</label>
+ <label><input type="checkbox" id="tHot" checked> Zones dépeuplées par la chaleur</label>
+ <label><input type="checkbox" id="tRes" checked> Richesses du sol</label>
+ <label><input type="checkbox" id="tOld"> Frontières de 2026</label>
+</div>
+</header>
+<div class="wrap" style="padding:0 max(4vw,16px)">
+<div class="mapbox" id="box">
+ <svg id="map" viewBox="0 0 2000 990" role="img" aria-label="Mappemonde politique de la Terre en 3737"><text x="1000" y="495" style="font-size:28px">Chargement de la carte…</text></svg>
+ <div class="zoom"><button id="zin" aria-label="Zoomer">+</button><button id="zout" aria-label="Dézoomer">−</button><button id="zre" aria-label="Vue entière" style="font-size:15px">⤢</button></div>
+ <div class="cartouche">Atlas du Concert terrestre · projection Equal Earth</div>
+ <div id="tip"></div>
+</div>
+</div>
+<main class="band wrap">
+<div class="grid">
+ <section><h2>Légende</h2><div id="leg"></div></section>
+ <section><h2>Fiche</h2><div id="card"><h3>Choisissez un territoire</h3><p class="small">Cliquez sur la carte ou sur une ligne de la légende. La fiche reprend le dossier « Droit et géopolitique de l'univers » et indique la part du territoire perdue sous la mer.</p></div></section>
+ <section><h2>Villes côtières</h2><p class="small" id="citylead"></p><div class="cities" id="cities"></div></section>
+</div>
+</main>
+<section class="band wrap notes">
+<h2>Pourquoi ces côtes</h2>
+<table><thead><tr><th>Niveau</th><th>Réchauffement durable</th><th>Hausse sur 2 000 ans selon le GIEC</th></tr></thead><tbody>
+<tr><td class="n">+3 m</td><td>limité à 1,5 °C</td><td>2 à 3 m</td></tr>
+<tr><td class="n">+6 m</td><td>limité à 2 °C</td><td>2 à 6 m</td></tr>
+<tr><td class="n"><b>+10 m</b></td><td>environ 3 °C, proche des politiques de 2026</td><td>entre les deux, par interpolation <span class="tag">[CHOIX, scénario retenu]</span></td></tr>
+<tr><td class="n">+20 m</td><td>5 °C</td><td>19 à 22 m (confiance faible)</td></tr>
+</tbody></table>
+<p>1 711 ans séparent 2026 de 3737, un peu moins que les 2 000 ans du GIEC : la mer y monte encore, et elle continuera longtemps après. La carte retient +10 m ; les autres lignes montrent d'autres passés climatiques possibles. <span class="tag">[RECHERCHE]</span></p>
+<h3>L'espérance de vie des États</h3>
+<p>Chaque État nommé est noté de 0 à 2 sur tes six critères. Comme tu l'as voulu, la nation et la culture pèsent plus lourd que tout le reste, et la richesse du sol moins : État-nation ×2, culture commune ×2, stabilité, isolement et puissance militaire ×1, faible convoitise du sol ×0,5. La note maximale est donc 15. Le critère du sol mesure le risque d'annexion : un sol riche (grain, eau, lithium, cuivre, phosphates) à côté d'un voisin plus fort vaut 0, un sol pauvre ou sans voisin dangereux vaut 2. Une nation forte résiste donc à l'annexion même sur un sol convoité. Un État noté 10 ou plus reste indépendant ; en dessous, il est annexé par son voisin le plus puissant <span class="tag">[CHOIX]</span>. Les nations de ton dossier ne sont jamais annexées automatiquement.</p>
+<p>La note règle une espérance de vie : <b>220 ans × 1,4<sup>(note − 7,5)</sup></b>, soit 220 ans pour une note moyenne (la durée des empires selon Arbesman), environ 500 ans pour 10, 1 000 ans pour 12 et 2 700 ans pour 15. Comme la loi est exponentielle, même un État parfait n'a qu'une chance sur deux environ de durer 1 711 ans sans interruption <span class="tag">[CHOIX, formule validée]</span>.</p>
+<h3>Frontières et noms</h3>
+<p>Les frontières ne reprennent plus celles de 2026. Chaque État s'étend depuis ses villes principales en suivant le terrain : franchir une montagne, un grand fleuve, un désert ou un bras de mer coûte cher, si bien que les limites se fixent sur les crêtes, les fleuves et les déserts, comme les frontières anciennes. Les côtes restent celles de la mer de 3737. Activez « Frontières de 2026 » pour comparer <span class="tag">[CHOIX]</span>.</p>
+<p>Les noms suivent la règle de l'histoire : les États reprennent souvent un nom ancien ou natif (Goryeo pour la Corée, Đại Việt, Misr pour l'Égypte, Anáhuac pour le Mexique, Tawantinsuyu pour les Andes, Ērānshahr pour la Perse), ou un nom poétique devenu officiel (Columbia, Pindorama, Azanie). Chaque fiche donne l'ancien nom <span class="tag">[CHOIX]</span>.</p>
+<h3>Limites de la méthode</h3>
+<ul>
+<li>Modèle « baignoire » : une terre est noyée si elle est sous le niveau choisi et reliée à l'océan. Les bassins fermés (Caspienne, mer Morte) ne sont pas remplis.</li>
+<li>Relief à environ 5 km de maille. Ces données mesurent souvent le haut des bâtiments et des arbres, donc sous-estiment la submersion des villes et des deltas (Kulp et Strauss, 2019).</li>
+<li>Digues posées par une règle simple : dans les États riches, les terres basses à moins de 150 km d'une grande métropole ou d'un delta peuplé sont endiguées, comme les Pays-Bas dès le XXe siècle. Ailleurs, la mer avance <span class="tag">[CHOIX]</span>.</li>
+<li>Ni rebond des continents, ni recul des calottes : les côtes du Groenland et de l'Antarctique restent celles de 2026. La hausse réelle n'est pas uniforme : plus forte sous les tropiques, plus faible près des calottes qui fondent.</li>
+<li>Les noms des blocs et des nouveaux États sont provisoires, comme le dit le dossier : « les noms de ces blocs et de ces États restent à inventer ». Les marques <span class="tag">[CHOIX]</span> signalent des décisions validées le 7 déc. 2026.</li>
+</ul>
+<h3>Sources</h3>
+<ul class="small">
+<li><a href="https://www.ipcc.ch/report/ar6/wg1/chapter/summary-for-policymakers/">GIEC, AR6 GT1, Résumé pour les décideurs, B.5.4 (hausse sur 2 000 ans)</a> et <a href="https://www.ipcc.ch/report/ar6/wg1/figures/chapter-9/figure-9-30/">figure 9.30 (engagement selon le réchauffement)</a></li>
+<li><a href="https://registry.opendata.aws/terrain-tiles/">Relief : Terrain Tiles d'AWS (SRTM, ETOPO1, GMTED)</a>, zoom 5</li>
+<li><a href="https://www.naturalearthdata.com/">Frontières et côtes : Natural Earth</a>, 1:50 m et 1:10 m</li>
+<li><a href="https://www.nature.com/articles/s41467-019-12808-z">Kulp et Strauss, Nature Communications, 2019</a> (biais des modèles de relief)</li>
+<li>Dossier du projet : <a target="_top" href="/docs/droit.html">Droit et géopolitique de l'univers</a></li>
+</ul>
+</section>
+<script>
+{
+const LV=[0,3,6,10,20];let lvl=10;
+const COL={jpn:'#b3263a',isl:'#b3263a',irl:'#b3263a',mlt:'#b3263a',dnk:'#5d7fb8',nor:'#5d7fb8',prt:'#5d7fb8',nzl:'#b3263a',grc:'#5d7fb8',aus:'#b3263a',
+kor:'#de7b6c',eng:'#de7b6c',sco:'#de7b6c',eur:'#5d7fb8',afo:'#dca03e',afe:'#a8763f',chn:'#94609a',ind:'#2f9a8b',bra:'#7aa04a',atl:'#c96f98',que:'#e3c9d6',mex:'#ead2a4',gco:'#e9d9a0',and:'#e2cfa9',cone:'#efdcb0',egy:'#e8cf95',tib:'#e6d0dc',mng:'#e9dcae',twn:'#e7c7c0',per:'#e3cba0',kur:'#d9dfb0',ana:'#ecd9b8',arm:'#e9c3b5',geo:'#d8d9b5',vnm:'#e6d5a8',tha:'#ead1c0',jav:'#e3d3a9',cub:'#e9c9b9',npl:'#e5d6c4',mar:'#e8d2a6',
+sib:'#74b9bd',grl:'#a7d8d6',bor:'#4f9aa3',pac:'#e6d3a7',sud:'#e8c99a',pla:'#ecdcb8',ata:'#f3f4f2'};
+const INFO={
+jpn:["Nation ancienne","Toujours le Japon, moins peuplé, sans doute avec une monarchie symbolique. La plus vieille « maison » de la Terre."],
+isl:["Nation ancienne","Petite république insulaire, peut-être dans une union nordique. Parlement depuis 930."],
+irl:["Nation ancienne","Survit sur toute l'île réunifiée."],
+mlt:["Nation ancienne","Micro-État insulaire, presque épargné par la mer jusqu'à +10 m."],
+dnk:["Nation ancienne, province de la Fédération européenne","Garde sa langue et son nom comme province de la Fédération, mais perd des terres basses à la montée des eaux. Le Groenland est indépendant depuis longtemps."],
+nor:["Nation ancienne, province de la Fédération européenne","Province riche de la Fédération, enrichie par le réchauffement du Grand Nord."],
+prt:["Nation ancienne, province de la Fédération européenne","Province autonome de la Fédération, frontières presque inchangées depuis 1297."],
+nzl:["Nation ancienne","État biculturel, sous le nom d'Aotearoa. Sous le seuil de 10/15, elle reste indépendante, protégée par son isolement."],
+grc:["Nation ancienne, province de la Fédération européenne","La nation survit, avec des éclipses, comme elle l'a toujours fait ; elle vit désormais comme province de la Fédération."],
+aus:["Nation ancienne","Survit grâce à son isolement, mais sa population et sa culture changent profondément. Sous le seuil de 10/15, elle reste indépendante : aucun voisin ne peut traverser l'océan pour l'annexer."],
+kor:["Nation retrouvée","La nation a survécu et l'État s'est réunifié."],
+eng:["Nation retrouvée","Le Royaume-Uni a disparu ; l'Angleterre survit seule, bien plus homogène. Le pays de Galles lui est rattaché sur cette carte [CHOIX]."],
+sco:["Nation retrouvée","État séparé depuis la fin du Royaume-Uni, plus homogène que l'ancien ensemble."],
+eur:["Bloc du Concert","Une confédération devenue État, puis divisée et recomposée. Les anciennes nations sont des provinces aux langues vivantes ; l'Espagne s'y est fragmentée (Catalogne, Pays basque), l'Italie y vit en confédération de régions. Quatre nations anciennes du continent, Portugal, Danemark, Norvège et Grèce, y sont devenues des provinces qui gardent leur nom et leur prestige. Étendue à l'Ukraine et aux Balkans [CHOIX]."],
+afo:["Bloc du Concert","Le cœur démographique de la Terre. Première des deux grandes fédérations africaines qui ont financé la ruée du MG. Nom provisoire [CHOIX]."],
+afe:["Bloc du Concert","Seconde grande fédération africaine, des hauts plateaux éthiopiens au Cap. Nom provisoire [CHOIX]."],
+chn:["Bloc du Concert","La civilisation chinoise a survécu à plusieurs changements d'État, comme au fil des dynasties. Le Tibet et le Xinjiang en sont sortis [CHOIX]. Nom provisoire."],
+ind:["Bloc du Concert","L'Inde est devenue une fédération très lâche. Le Sud, moins écrasé par la chaleur, en est le noyau ; le Nord s'est en partie vidé. Nom provisoire [CHOIX]."],
+bra:["Bloc du Concert","Seul géant lusophone du continent, devenu maître de l'Amérique du Sud en annexant ses voisins plus faibles. Il tient le fer de Carajás, les terres du Cerrado et l'eau de l'Amazone, ce qui en fait une puissance du Concert. L'embouchure de l'Amazone est en partie sous la mer [CHOIX]."],
+que:["Petit État","Nation francophone sortie du Canada : une langue, une culture commune et ses propres institutions. Sa forte identité l'a protégée de l'annexion malgré son eau convoitée. Il garde l'énergie de ses rivières [CHOIX]."],
+mex:["Petit État","Le Mexique garde son nom et son identité. Le Yucatán et les côtes du golfe reculent devant la mer [CHOIX]."],
+gco:["Petit État","La Grande-Colombie de Bolívar renaît : Colombie, Venezuela, Équateur et Panama, comme en 1819-1831. Elle tient le canal et les deux océans [CHOIX]."],
+and:["Petit État","Pérou, Bolivie et Chili réunis autour du cuivre et du lithium des Andes, les métaux de l'industrie spatiale. Précédent : la Confédération de 1836-1839 [CHOIX]."],
+cone:["Petit État","Argentine, Uruguay et Paraguay autour de la Pampa et du Río de la Plata, l'un des greniers de la Terre [CHOIX]."],
+atl:["Bloc du Concert","Le plus puissant des États successeurs des États-Unis : né au Nord-Est et autour des Grands Lacs avec l'Ontario et les Maritimes, il a ensuite annexé ses voisins plus faibles : la côte pacifique, le vieux Sud et les Grandes Plaines. Il tient la plus grande réserve d'eau douce du monde et protège ses ports par des digues [CHOIX]."],
+sib:["Nouvel État du Grand Nord","Née de la disparition de la Russie : une Sibérie réchauffée, agricole et peuplée, détachée d'une capitale lointaine."],
+grl:["Nouvel État du Grand Nord","Indépendant depuis longtemps ; ses côtes libérées des glaces se peuplent."],
+bor:["Nouvel État du Grand Nord","Les trois territoires du Grand Nord canadien et l'Alaska ont fait sécession de capitales lointaines. Le bassin de la Mackenzie, devenu cultivable, et les minerais du Bouclier font leur richesse [CHOIX]."],
+pac:["Petit État","État successeur des États-Unis sur la côte pacifique, avec la Colombie-Britannique. Il endigue la baie de San Francisco [CHOIX, nom provisoire]."],
+sud:["Petit État","Le vieux Sud des États-Unis, de la Virginie au Texas. Trop pauvre pour endiguer toutes ses côtes, il a perdu la Floride du Sud et la Louisiane [CHOIX, nom provisoire]."],
+pla:["Petit État","Les plaines et les Rocheuses avec les prairies canadiennes : le grenier du continent, sans accès à la mer [CHOIX, nom provisoire]."],
+egy:["Petit État","La vallée du Nil, isolée par les déserts : une identité continue depuis cinq mille ans. Le delta est en partie noyé, Alexandrie est sous la mer."],
+tib:["Petit État","Le plateau tibétain, sorti de l'Union du Milieu. Langue, religion et altitude en font une nation à part [CHOIX]."],
+mng:["Petit État","La steppe mongole, peu peuplée et homogène, entre deux géants."],
+twn:["Petit État","L'île garde son État. Son statut reste disputé par l'Union du Milieu [CHOIX]."],
+per:["Petit État","Le plateau iranien, berceau d'une culture trois fois millénaire, ceint de montagnes. Les marges kurdes, arabes et baloutches s'en sont détachées [CHOIX]."],
+kur:["Petit État","La nation sans État du XXe siècle a enfin le sien, dans ses montagnes, entre Anatolie, Perse et Mésopotamie [CHOIX]."],
+ana:["Petit État","Le plateau anatolien et ses détroits, sans les provinces kurdes [CHOIX]."],
+arm:["Petit État","Nation chrétienne parmi les plus anciennes, protégée par ses montagnes."],
+geo:["Petit État","Langue et alphabet uniques, au pied du Caucase."],
+vnm:["Petit État","Nation qui a résisté mille ans à ses voisins. Elle perd presque tout le delta du Mékong."],
+tha:["Petit État","Le Siam, jamais colonisé, reprend son vieux nom. Bangkok est sous la mer : la capitale a été déplacée vers le nord [CHOIX]."],
+jav:["Petit État","L'Indonésie s'est défaite ; Java, l'île la plus peuplée, forme un État à part. Jakarta est en partie sous la mer [CHOIX]."],
+cub:["Petit État","Île à forte identité, État stable depuis des siècles en 3737 [CHOIX]."],
+npl:["Petit État","Royaume de montagne entre l'Inde et le Tibet, jamais colonisé."],
+mar:["Petit État","Entre l'Atlas, la mer et le désert, l'une des plus vieilles monarchies du monde, avec le Sahara occidental [CHOIX]."],
+ata:["Territoire partagé","Le gel de 1959 a fini par tomber : l'Antarctique est partagé entre les blocs du Concert. C'est le précédent que chacun invoque pour TRAPPIST-1."]};
+const SHORT={afo:'Grande Guinée',nzl:'Aotearoa',grl:'Kalaallit Nunaat'};
+const RG={ble:['Terres à grain','M-4 3L0-4L4 3Z','#c99a1c'],li:['Lithium','M-3.5-3.5H3.5V3.5H-3.5Z','#7d5bc4'],cu:['Cuivre et cobalt','M0-4.5L4.5 0L0 4.5L-4.5 0Z','#c0612b'],fe:['Fer','M-4-2H4V2H-4Z','#6b6b6b'],tr:['Terres rares','M0-4.5L1.3-1.3L4.5 0L1.3 1.3L0 4.5L-1.3 1.3L-4.5 0L-1.3-1.3Z','#1f8a70'],ni:['Nickel et platine','M-4 0A4 4 0 1 0 4 0A4 4 0 1 0-4 0Z','#8a8f99'],eau:['Eau douce','M0-5C3-1 4 1 4 2A4 4 0 0 1-4 2C-4 1-3-1 0-5Z','#2d7fc1']};
+const CRIT={jpn:[2,2,2,2,1,2],isl:[2,2,2,2,0,2],irl:[2,2,2,2,0,2],mlt:[2,2,2,2,0,2],nzl:[1,1,2,2,0,2],aus:[1,1,2,2,1,1],kor:[2,2,0,1,1,1],eng:[2,2,2,1,1,2],sco:[2,2,2,1,0,1],
+que:[2,2,2,1,0,0],mex:[2,2,1,1,1,1],pac:[1,1,2,1,1,1],sud:[1,2,1,1,1,1],pla:[1,1,2,1,1,0],gco:[1,2,1,1,1,0],and:[1,1,1,2,0,0],cone:[1,2,1,1,1,0],egy:[2,2,1,2,1,1],tib:[2,2,1,2,0,0],mng:[2,2,2,1,0,0],twn:[2,2,1,2,1,0],per:[2,2,1,2,1,1],kur:[2,2,1,2,1,0],ana:[2,2,1,1,2,1],vnm:[2,2,2,1,2,1],tha:[2,2,1,1,1,1],jav:[2,1,1,2,1,1],cub:[2,2,1,2,0,1],mar:[1,2,1,2,1,0],npl:[2,1,1,2,0,2]};
+const WT=[2,2,1,1,1,.5],score=v=>v.reduce((a,x,j)=>a+x*WT[j],0);
+const ANNEX={pla:['atl',"Le grenier du continent, sans armée ni débouché maritime, est annexé par l'Union atlantique."],pac:['atl',"Trop faible face à l'Union atlantique, la côte pacifique y est rattachée."],sud:['atl',"Ruiné par la mer et trop faible, le vieux Sud est absorbé par l'Union atlantique."],gco:['bra',"Le canal de Panama et les plaines de l'Orénoque passent sous la coupe de la Confédération brésilienne."],and:['bra',"Le cuivre et le lithium des Andes sont trop précieux : la Confédération brésilienne les annexe."],cone:['bra',"La Pampa, l'un des greniers de la Terre, est absorbée par la Confédération brésilienne."]};
+const life=sc=>Math.round(220*1.4**(sc-7.5)/10)*10;
+const CRN=['État-nation','Culture commune','Stabilité','Isolement','Puissance militaire','Faible convoitise du sol'];
+const NN={jpn:'Nihon',isl:'Ísland',irl:'Éire',mlt:'Malta',nzl:'Aotearoa',aus:'Australis',kor:'Goryeo',eng:'Englaland',sco:'Alba',eur:'Europa',prt:'Portucale',dnk:'Danmark',nor:'Norge',grc:'Hellas',afo:'Grande Guinée',afe:'Azanie',chn:'Huaxia',ind:'Dakshin',bra:'Pindorama',atl:'Columbia',sib:'Sibir',grl:'Kalaallit Nunaat',bor:'Denendeh',pac:'Cascadia',sud:'Dixie',pla:'Prairie',que:'Laurentie',mex:'Anáhuac',gco:'Gran Colombia',and:'Tawantinsuyu',cone:'Plata',egy:'Misr',tib:'Bod',mng:'Mongol',twn:'Formose',per:'Ērānshahr',kur:'Kurdistan',ana:'Anadolu',vnm:'Đại Việt',tha:'Sayam',jav:'Yawadwipa',cub:'Cuba',npl:'Nepal',mar:'Al-Maghrib',ata:'Antarctique'};
+const CAPN={'Strasbourg':'Argentorat','Addis-Abeba':'Finfinne',"Xi'an":"Chang'an",'Chicago':'Shikaakwa','Novossibirsk':'Novosibir','Yellowknife':"Sǫǫmbak'è",'Québec':'Kébec','Mexico':'Tenochtitlan','Le Caire':'Al-Qahira','Oulan-Bator':'Urga','Ispahan':'Spahan','Erbil':'Hewlêr','Ankara':'Angora','Katmandou':'Kantipur','Rabat':'Ribat','Dublin':'Duibhlinn','Wellington':'Te Whanganui-a-Tara','Séoul':'Hanyang','Londres':'Lunden','Édimbourg':'Dùn Èideann','Hyderabad':'Bhagyanagar','La Havane':'Habana','La Valette':'Valletta','Tokyo':'Tōkyō','Reykjavik':'Reykjavík','Lhassa':'Lhasa'};
+const cn=n=>CAPN[n]||n;
+const CATS=[['surv','Nations anciennes insulaires (indépendantes)'],['nat','Nations retrouvées'],['bloc','Blocs du Concert terrestre'],['eurm','Nations anciennes fondues dans la Fédération européenne'],['annex','États annexés par un voisin plus puissant'],['nord','Nouveaux États du Grand Nord'],['petit','Petits États indépendants (10/15 ou plus)'],['ant','Antarctique partagé entre blocs']];
+const svg=document.getElementById('map'),box=document.getElementById('box'),tip=document.getElementById('tip');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Math.round(n).toLocaleString('fr-FR');
+let D,ents={},vb=[0,0,2000,990],sel=null;
+const REF=[[2724900,'le Kazakhstan'],[2381741,"l'Algérie"],[1648195,"l'Iran"],[1564110,'la Mongolie'],[1246700,"l'Angola"],[783562,'la Turquie'],[551695,'la France métropolitaine']];
+function compare(a){let best=REF[0];for(const r of REF)if(Math.abs(r[0]-a)<Math.abs(best[0]-a))best=r;return best[1]}
+function render(){
+ const g=[];
+ g.push(`<defs><pattern id="hl" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" style="fill:var(--sea)"/><line x1="0" y1="0" x2="0" y2="6" stroke-width="2.2" style="stroke:var(--flood)"/></pattern>
+ <pattern id="hh" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="0" y1="0" x2="0" y2="7" stroke-width="1.4" opacity=".75" style="stroke:var(--hot)"/></pattern>
+ <pattern id="hp" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><rect width="6" height="6" fill="#d8c48c"/><circle cx="3" cy="3" r="1" fill="#8a7440"/></pattern><pattern id="ha" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><rect width="8" height="8" fill="#f3f4f2"/><line x1="0" y1="0" x2="0" y2="8" stroke="#b9c3c6" stroke-width="1"/></pattern></defs>`);
+ g.push(`<path d="${D.sphere}" style="fill:var(--sea)"/><path d="${D.grat}" fill="none" stroke-width=".5" vector-effect="non-scaling-stroke" opacity=".7" style="stroke:var(--sea2)"/>`);
+ g.push(`<path d="${D.land}" class="e mos" data-id="mos" style="fill:var(--land)"/>`);
+ for(const e of D.ents){ents[e.id]=e;g.push(`<path class="e" data-id="${e.id}" d="${e.d}" fill="${e.id==='ata'?'url(#ha)':COL[e.id]}"${e.cat==='annex'?` style="stroke:${COL[e.id]}"`:''}/>`)}
+ g.push(`<path id="hot" d="${D.hot}" fill="url(#hh)" class="e" data-id="hot" style="stroke:none"/>`);
+ g.push(`<path id="old" d="${D.bord}" fill="none" stroke-width=".5" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" opacity=".55" style="stroke:var(--ink);display:none;pointer-events:none"/>`);
+ for(const L of LV.slice(1))g.push(`<path class="lost" id="lost${L}" d="${D.lost[L]}" fill="url(#hl)" stroke-width=".6" vector-effect="non-scaling-stroke" style="stroke:var(--flood);display:none;pointer-events:none"/>`);
+ g.push(`<path id="prot" d="${D.prot[10]||''}" fill="url(#hp)" stroke-width=".8" vector-effect="non-scaling-stroke" style="stroke:#5b4a2a;pointer-events:none"/>`);
+ g.push('<g id="res">'+D.res.map((r,i)=>`<g class="rs" data-r="${i}" transform="translate(${r.x} ${r.y})"><path d="${RG[r.t][1]}" fill="${RG[r.t][2]}" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/></g>`).join('')+'</g>');
+ g.push('<g id="caps">'+D.caps.map((c,i)=>c.prov?'':`<g class="cap" data-c="${i}"><path d="${c.prov?'M-2.2-2.2h4.4v4.4h-4.4z':'M0-5L1.2-1.6L4.8-1.5L1.9 0.6L2.9 4L0 2L-2.9 4L-1.9 0.6L-4.8-1.5L-1.2-1.6Z'}" fill="#1d2326" stroke="#fff" stroke-width="1" vector-effect="non-scaling-stroke"/><text class="cl" x="6" y="3.5" style="text-anchor:start">${esc(cn(c.n))}</text></g>`).join('')+'</g>');
+ g.push('<g id="sol">'+D.sol.map(s=>`<g class="e" data-id="sol" data-n="${esc(s.n)}"><circle cx="${s.x}" cy="${s.y}" r="9" fill="none" stroke-width="1.6" stroke-dasharray="3 2" vector-effect="non-scaling-stroke" style="stroke:var(--acc)"/><circle cx="${s.x}" cy="${s.y}" r="14" fill="transparent"/></g>`).join('')+'</g>');
+ g.push('<g id="cit" style="display:none">'+D.cities.map((c,i)=>`<circle class="city" data-i="${i}" cx="${c.x}" cy="${c.y}" r="3.2" stroke-width="1.2" vector-effect="non-scaling-stroke" style="stroke:var(--ink)"/>`).join('')+'</g>');
+ g.push('<g id="labs">'+D.ents.filter(e=>e.cat!=='eurm'&&e.cat!=='annex').map(e=>`<text class="${e.cat}" data-id="${e.id}" x="${e.lx}" y="${e.ly}">${esc(SHORT[e.id]||e.name.replace(/ \(.*\)/,''))}</text>`).join('')+D.sol.map(s=>`<text class="sol" x="${s.x}" y="${s.y-13}">${esc(s.n)}</text>`).join('')+'</g>');
+ svg.innerHTML=g.join('');
+ for(const t of svg.querySelectorAll('#labs text[data-id]')){const p=svg.querySelector(`path[data-id="${t.dataset.id}"]`);const b=p.getBBox();t.dataset.w=Math.max(b.width,b.height*1.4)}
+ setLevel(lvl);setView(vb);legend();
+}
+function status(v){const[f,p]=Array.isArray(v)?v:[v,0];return f>=.6?['engloutie','var(--sea2)']:f>=.25?["en partie sous l'eau",'#e9b949']:p>=.25?['derrière les digues','#d8c48c']:['à sec','var(--panel)']}
+function setLevel(L){
+ lvl=L;
+ for(const l of LV.slice(1)){const p=document.getElementById('lost'+l);if(p)p.style.display=(l===L)?'':'none'}
+ const hatch=document.getElementById('tLost').checked;
+ svg.querySelectorAll('.lost').forEach(p=>{p.style.display=(hatch&&+p.id.slice(4)===L)?'':'none';p.style.fill='var(--sea)';p.style.stroke='none'});
+ const k=document.getElementById('kpi');
+ if(L===0)k.innerHTML='Côtes de 2026, pour comparer.';
+ else{const a=D.tot[L];k.innerHTML=`Mer à +10 m : <b>${fmt(a)} km²</b> englouties, à peu près la surface de ${esc(compare(a))}, et <b>${fmt(D.ptot[L])} km²</b> sauvées par des digues.`}
+ const cs=D.cities.map((c,i)=>({c,i,f:L?c.f[L]:[0,0]})).sort((a,b)=>(b.f[0]*2+b.f[1])-(a.f[0]*2+a.f[1]));
+ svg.querySelectorAll('.city').forEach(el=>{const c=D.cities[+el.dataset.i];el.style.fill=status(L?c.f[L]:[0,0])[1]});
+ document.getElementById('citylead').textContent=L?`À +${L} m, part de la ville et de ses abords sous la mer :`:'Choisissez un niveau de mer pour voir les villes touchées.';
+ document.getElementById('cities').innerHTML=cs.map(({c,f})=>`<div><span class="dot" style="background:${status(f)[1]}"></span>${esc(c.n)} <span class="small">${!L?'':f[0]>=.1?Math.round(f[0]*100)+' % sous l\'eau':f[1]>=.1?'digues':''}</span></div>`).join('');
+ if(sel)card(sel);
+}
+function setView(v){
+ const W=box.clientWidth||1000,H=box.clientHeight||500,asp=W/H;
+ let [x,y,w,h]=v;w=Math.min(Math.max(w,120),2000);h=w/asp; if(h>990*1.02){h=990;w=h*asp}
+ x=Math.min(Math.max(x,-w*.2),2000-w*.8);y=Math.min(Math.max(y,-h*.2),990-h*.8);vb=[x,y,w,h];
+ svg.setAttribute('viewBox',vb.join(' '));
+ const u=w/W,fs=13*u;
+ for(const t of svg.querySelectorAll('#labs text')){
+  const big=t.classList.contains('bloc')||t.classList.contains('nord');
+  t.style.fontSize=(big?fs*1.15:fs)+'px';t.style.strokeWidth=3*u+'px';
+  const show=t.classList.contains('sol')?w<700:(+t.dataset.w/u>t.textContent.length*6.2);
+  t.style.display=show?'':'none'}
+ const PR={bloc:0,nord:1,surv:2,nat:2,eurm:3,petit:4,ant:5,sol:6},placed=[];
+ const ls=[...svg.querySelectorAll('#labs text')].filter(t=>t.style.display!=='none').sort((a,b)=>(PR[a.classList[0]]-PR[b.classList[0]])||(+b.dataset.w-+a.dataset.w));
+ for(const t of ls){const b=t.getBBox(),p=2*u;if(placed.some(q=>b.x-p<q.x+q.width&&b.x+b.width+p>q.x&&b.y-p<q.y+q.height&&b.y+b.height+p>q.y))t.style.display='none';else placed.push(b)}
+ svg.querySelectorAll('.city').forEach(c=>c.setAttribute('r',3.6*u));
+ svg.querySelectorAll('.cap').forEach(g=>{const c=D.caps[+g.dataset.c];g.setAttribute('transform',`translate(${c.x} ${c.y}) scale(${1.25*u})`);const t=g.querySelector('text');t.style.fontSize='10px';t.style.strokeWidth='2.5px';t.style.display=w<760?'':'none'});
+ svg.querySelectorAll('.rs').forEach(g=>{const r=D.res[+g.dataset.r];g.setAttribute('transform',`translate(${r.x} ${r.y}) scale(${1.15*u})`)});
+ const pk=Math.min(u*1.3,1.6);for(const[id,r]of[['hl',45],['hh',-45],['ha',30]]){const p=document.getElementById(id);if(p)p.setAttribute('patternTransform',`rotate(${r}) scale(${pk})`)}
+}
+function zoom(f,cx,cy){const[x,y,w,h]=vb;if(cx==null){cx=x+w/2;cy=y+h/2}const nw=w*f,nh=h*f;setView([cx-(cx-x)*f,cy-(cy-y)*f,nw,nh])}
+function pt(ev){const r=svg.getBoundingClientRect();return[vb[0]+(ev.clientX-r.left)/r.width*vb[2],vb[1]+(ev.clientY-r.top)/r.height*vb[3]]}
+function lostTxt(id){if(!lvl||!ents[id])return'';const[p,a,pr]=ents[id].lost[lvl];let t=a>=50?`${fmt(a)} km² sous la mer (${String(p).replace('.',',')} % du territoire).`:'Aucune perte notable.';if(pr>=50)t+=` ${fmt(pr)} km² sauvés par des digues.`;return t}
+function card(id){
+ sel=id;svg.querySelectorAll('.e.sel').forEach(e=>e.classList.remove('sel'));
+ const p=svg.querySelector(`path[data-id="${id}"]`);if(p&&ents[id])p.classList.add('sel');
+ const c=document.getElementById('card');
+ if(id==='mos'){c.innerHTML=`<h3>Mosaïque de petits États</h3><div class="meta">Quelques dizaines de membres du Concert</div><p>Régions où aucun État ne remplit assez de critères pour durer : la Russie d'Europe et ses républiques, le Caucase (Géorgie et Arménie survivent comme nations, sans État assuré), l'Asie centrale, le Levant, la Birmanie, les autres îles d'Indonésie, les Caraïbes. Leurs frontières restent libres pour le roman. <span class="tag">[CHOIX]</span></p><p class="small">Activez « Frontières de 2026 » pour vous repérer.</p>`;return}
+ if(id==='hot'){c.innerHTML=`<h3>Régions trop chaudes</h3><div class="meta">Sahel, golfe Persique, nord de l'Inde, vallée de l'Indus</div><p>Dépeuplement, fusions et grands exodes, dont une partie des colons de l'espace.</p>`;return}
+ if(id==='sol'){c.innerHTML=`<h3>Nations sans sol</h3><div class="meta">Tuvalu, Kiribati, Maldives, îles Marshall</div><p>Territoires submergés dès les premiers mètres. Leurs États survivent en droit, comme le prévoit le traité Falepili (2023) pour Tuvalu. N'ayant rien à perdre sur Terre, ils deviennent les champions du Corpus de 1967 et les arbitres des Lettres d'attribution.</p>`;return}
+ const e=ents[id],i=ANNEX[id]?['Annexé par '+ents[ANNEX[id][0]].name,ANNEX[id][1]]:INFO[id];
+ const cap=D.caps.find(x=>x.id===id);c.innerHTML=`<h3>${esc(e.name)}</h3><div class="meta">${esc(i[0])}${e.old!==e.name?` · autrefois ${esc(e.old)}`:''}${cap?` · capitale : ${esc(cn(cap.n))}${cn(cap.n)!==cap.n?' (autrefois '+esc(cap.n)+')':''}`:''}</div><p>${esc(i[1]).replace(/\[([^\]]+)\]/g,'<span class="tag">[$1]</span>')}</p>${CRIT[id]?(()=>{const sc=score(CRIT[id]),L=life(sc),p=Math.round(100*Math.exp(-1711/L));return `<p class="small"><b>Tes critères</b> : ${CRIT[id].map((v,j)=>`${CRN[j]} ${v}/2${WT[j]!==1?' (×'+String(WT[j]).replace('.',',')+')':''}`).join(' · ')} → <b>${String(sc).replace('.',',')}/15</b><br>Espérance de vie estimée d'un tel État : <b>environ ${fmt(L)} ans</b>, soit ${p} % de chances de traverser 1 711 ans d'affilée.</p>`})():''}<p class="small">${esc(lostTxt(id))||'Choisissez un niveau de mer pour voir les pertes.'}</p>`;
+}
+function legend(){
+ let h='';for(const[k,lab]of CATS){h+=`<div class="cat">${lab}</div><ul class="leg">`+D.ents.filter(e=>e.cat===k).map(e=>`<li data-id="${e.id}" tabindex="0"><span class="sw" style="background:${e.id==='ata'?'repeating-linear-gradient(60deg,#f3f4f2 0 4px,#b9c3c6 4px 5px)':COL[e.id]}"></span><span>${esc(e.name)}${e.old!==e.name?` <span class="small">(autrefois ${esc(e.old)})</span>`:''}</span></li>`).join('')+'</ul>'}
+ h+=`<div class="cat">Autres signes</div><ul class="leg">
+ <li data-id="mos" tabindex="0"><span class="sw" style="background:var(--land)"></span>Mosaïque de petits États, frontières non fixées</li>
+ <li data-id="hot" tabindex="0"><span class="sw" style="background:repeating-linear-gradient(-45deg,transparent 0 4px,var(--hot) 4px 5.5px)"></span>Zones dépeuplées par la chaleur</li>
+ <li data-id="sol" tabindex="0"><span class="sw" style="border:2px dashed var(--acc);border-radius:50%;width:16px"></span>Nation sans sol (îles submergées)</li>
+ <li><span class="sw" style="background:var(--sea)"></span>Terres inondées (mer à +10 m), fondues dans l'océan</li>
+ <li><span class="sw" style="border:0;background:none;color:var(--ink);font-size:17px;line-height:16px;text-align:center">★</span>Capitale d'État ou de bloc</li>
+ <li><span class="sw" style="background:radial-gradient(#8a7440 25%,#d8c48c 30%) 0 0/6px 6px;border-color:#5b4a2a"></span>Polders protégés par des digues (pays riches)</li></ul><div class="cat">Richesses du sol</div><ul class="leg">`+Object.values(RG).map(g=>`<li><svg class="sw" viewBox="-6 -6 12 12" style="border:0"><path d="${g[1]}" fill="${g[2]}"/></svg>${g[0]}</li>`).join('')+'</ul>';
+ const L=document.getElementById('leg');L.innerHTML=h;
+ L.querySelectorAll('li[data-id]').forEach(li=>{const go=()=>card(li.dataset.id);li.onclick=go;li.onkeydown=ev=>{if(ev.key==='Enter')go()}});
+}
+document.getElementById('tLost').onchange=()=>setLevel(lvl);
+document.getElementById('tHot').onchange=ev=>{document.getElementById('hot').style.display=ev.target.checked?'':'none'};
+document.getElementById('tRes').onchange=ev=>{document.getElementById('res').style.display=ev.target.checked?'':'none'};
+document.getElementById('tCap').onchange=ev=>{document.getElementById('caps').style.display=ev.target.checked?'':'none'};
+document.getElementById('tOld').onchange=ev=>{document.getElementById('old').style.display=ev.target.checked?'':'none'};
+document.getElementById('zin').onclick=()=>zoom(.6);document.getElementById('zout').onclick=()=>zoom(1/.6);document.getElementById('zre').onclick=()=>setView([0,0,2000,990]);
+svg.addEventListener('wheel',ev=>{ev.preventDefault();const[cx,cy]=pt(ev);zoom(ev.deltaY>0?1.2:1/1.2,cx,cy)},{passive:false});
+const ptrs=new Map();let drag=null,moved=0,pinch=null;
+svg.addEventListener('pointerdown',ev=>{ptrs.set(ev.pointerId,ev);svg.setPointerCapture(ev.pointerId);moved=0;
+ if(ptrs.size===1)drag={x:ev.clientX,y:ev.clientY,vb:[...vb]};
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),vb:[...vb]};drag=null}});
+svg.addEventListener('pointermove',ev=>{
+ if(ptrs.has(ev.pointerId))ptrs.set(ev.pointerId,ev);
+ if(pinch&&ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);const f=pinch.d/d;const[x,y,w,h]=pinch.vb;setView([x+w*(1-f)/2,y+h*(1-f)/2,w*f,h*f]);moved=9;return}
+ if(drag){const r=svg.getBoundingClientRect(),dx=ev.clientX-drag.x,dy=ev.clientY-drag.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>4){svg.classList.add('drag');setView([drag.vb[0]-dx/r.width*vb[2],drag.vb[1]-dy/r.height*vb[3],drag.vb[2],drag.vb[3]])}}
+ hover(ev)});
+const up=ev=>{ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(!ptrs.size){svg.classList.remove('drag');
+ if(drag&&moved<=4){const t=ev.target.closest('[data-id]');if(t)card(t.dataset.id)}drag=null}};
+svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+svg.addEventListener('pointerleave',()=>{tip.style.opacity=0});
+function hover(ev){
+ if(!D||svg.classList.contains('drag')){tip.style.opacity=0;return}
+ const cp=ev.target.closest('.cap');if(cp){const c=D.caps[+cp.dataset.c];tip.innerHTML=`<b>${esc(cn(c.n))}</b>${c.prov?'Capitale provinciale, ':'Capitale, '}${esc(ents[c.id].name)}${c.note&&!c.prov?'<br>'+esc(c.note):''}`}
+ const rs=ev.target.closest('.rs');if(rs){const r=D.res[+rs.dataset.r];tip.innerHTML=`<b>${esc(r.n)}</b>${esc(RG[r.t][0])}`;}
+ const c=ev.target.closest('.city'),t=ev.target.closest('[data-id]');let h='';
+ if(c){const ci=D.cities[+c.dataset.i],f=lvl?ci.f[lvl]:0;h=`<b>${esc(ci.n)}</b>${status(f)[0]} : ${Math.round(f[0]*100)} % des abords sous la mer${f[1]>=.1?`, ${Math.round(f[1]*100)} % derrière des digues`:''}`}
+ else if(t){const id=t.dataset.id;
+  if(id==='mos')h='<b>Petits États</b>Frontières non fixées';else if(id==='hot')h='<b>Zone dépeuplée</b>Chaleur extrême';
+  else if(id==='sol')h=`<b>${esc(t.dataset.n)}</b>Nation sans sol`;else if(ents[id])h=`<b>${esc(ents[id].name)}</b>${esc(ANNEX[id]?'Annexé par '+ents[ANNEX[id][0]].name:INFO[id][0])}<br>${esc(lostTxt(id))}`}
+ if(rs||cp)h=tip.innerHTML;if(!h){tip.style.opacity=0;return}
+ tip.innerHTML=h;const r=box.getBoundingClientRect();let x=ev.clientX-r.left+14,y=ev.clientY-r.top+14;
+ if(x+270>r.width)x-=290;if(y+110>r.height)y-=120;tip.style.left=x+'px';tip.style.top=y+'px';tip.style.opacity=1}
+const ro=new ResizeObserver(()=>{if(D)setView(vb)});ro.observe(box);
+fetch('data.json').then(r=>r.json()).then(j=>{D=j;for(const e of D.ents){e.old=e.name;if(NN[e.id])e.name=NN[e.id];if(e.old.startsWith(e.name))e.old=e.name;if(['prt','dnk','nor','grc'].includes(e.id))e.cat='eurm';if(ANNEX[e.id]){e.cat='annex';COL[e.id]=COL[ANNEX[e.id][0]]}}D.caps=D.caps.filter(c=>!ANNEX[c.id]);render()}).catch(()=>{svg.innerHTML='<text x="1000" y="495" style="font-size:24px">La carte n\'a pas pu se charger.</text>'});
+}
+</script>
+</body>
+</html>

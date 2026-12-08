@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planches des vaisseaux</title>
+<meta name="claude:search" content="Planches techniques façon bleu d'architecte montrant les vaisseaux d'un univers de science-fiction réaliste, à l'échelle : profil, vue de dessus ou de face, bulle de distorsion, radiateurs déployés en approche et modules habitables sur câbles en croisière. Une planche compare toutes les classes côte à côte, une autre montre la station orbitale en tore. Schémas cotés, comme des plans de chantier naval.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference for a writer: precise, calm, technical
+   IDEA a naval architect's blueprint plates (bleu d'architecte), one plate per class
+   PICTURE all classes in profile at true scale, then per-class plates with dimension lines, bubble and cable rotation
+   COLOUR fixed blueprint: cobalt ground, white line work, coral for modules and cables, sky for the warp bubble
+   TYPE Barlow Condensed for titles and figures, Barlow for text
+   LAYOUT laptop: title strip, full-width lineup, cards with facts left and drawings right; phone: stacked */
+:root{color-scheme:dark;--bg:#123c8c;--deep:#0d2f72;--ink:#eef4ff;--soft:#a9c2ee;--line:#dce8ff;--grid:rgba(220,232,255,.09);--coral:#ff8a6b;--sky:#7fd8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Barlow Condensed",sans-serif;font-weight:700;line-height:1.05;letter-spacing:-.01em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);text-wrap:balance}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:6px}
+h3{font-size:24px}
+.lead{max-width:68ch;color:var(--soft);margin:10px 0 0}
+.head{border-bottom:1px solid rgba(220,232,255,.35);background:var(--deep)}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.hero .fig{min-height:clamp(240px,34vw,380px)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:10px 0 0;padding:0;list-style:none;color:var(--soft);font-size:15px}
+.legend b{color:var(--ink);font-family:"Barlow Condensed";font-size:18px;margin-right:6px}
+.card{border:1px solid rgba(220,232,255,.4);background:rgba(13,47,114,.55);margin-top:22px;display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr)}
+.facts{padding:20px;border-right:1px solid rgba(220,232,255,.25)}
+.facts p{color:var(--soft);margin:8px 0 14px;font-size:15px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;margin:0;font-size:15px}
+dt{color:var(--soft)}dd{margin:0;font-weight:500}
+.views{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.view{border-bottom:1px solid rgba(220,232,255,.2);border-left:1px solid rgba(220,232,255,.2)}
+.view h4{margin:0;padding:10px 14px 0;font:600 14px Barlow;color:var(--soft)}
+.view .fig{min-height:260px}
+.view.wide{grid-column:1/-1}.view.wide .fig{min-height:340px}
+.tag{display:inline-block;font-size:13px;padding:1px 8px;border:1px solid var(--coral);color:var(--coral);margin-top:6px}
+.tag.no{border-color:var(--soft);color:var(--soft)}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+@media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.facts{border-right:0;border-bottom:1px solid rgba(220,232,255,.25)}.view{border-left:0}}
+</style>
+</head>
+<body>
+<header class="band head"><div class="wrap">
+<h1>Vaisseaux et station orbitale, à l'échelle</h1>
+<p class="lead">Planches tirées du dossier « Vaisseaux, stations et propulsion par distorsion ». <a target="_top" href="/vaisseaux-3d.html" rel="noopener" style="color:var(--sky)">Voir les vaisseaux en 3D</a>. Les formes sont des choix d'univers ; les dimensions, les bulles et les câbles suivent les chiffres du dossier. Pointillés bleus : la bulle de distorsion. Corail : modules habitables et câbles. Rouge dégradé : radiateurs.</p>
+</div></header>
+
+<section class="band hero"><div class="wrap">
+<h2>Toutes les classes côte à côte</h2>
+<p class="lead">Profils à la même échelle. Les petits vaisseaux sont des corps portants ; le commerce, la guerre et l'arche sont des tambours, la forme qui remplit le mieux une bulle sphérique.</p>
+<div class="fig" id="lineup"></div>
+<ul class="legend" id="legend"></ul>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap" id="cards"></div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="card">
+<div class="facts">
+<h3>Station orbitale en tore</h3>
+<span class="tag">1 g, seul objet rond</span>
+<p>Deux anneaux de 224 m de rayon tournent en sens inverse autour d'une épine fixe qui porte les quais. Les vaisseaux s'amarrent à l'épine, en apesanteur ; les gros stationnent à quelques kilomètres.</p>
+<dl>
+<dt>Rayon au sol</dt><dd>224 m, 2 tr/min</dd>
+<dt>Profondeur</dt><dd>20 m le long de l'axe</dd>
+<dt>Hauteur</dt><dd>12 m, 3 ponts</dd>
+<dt>Habitants</dt><dd>2 000 à 3 000 par anneau</dd>
+<dt>Blindage</dt><dd>environ 400 000 t par anneau</dd>
+<dt>Capitales</dt><dd>2 cylindres de 450 m × 1,6 km</dd>
+</dl>
+</div>
+<div class="views">
+<div class="view"><h4>Vue le long de l'axe, avec l'arche à la même échelle</h4><div class="fig" id="st-front"></div></div>
+<div class="view"><h4>Vue de côté : épine et anneaux contrarotatifs</h4><div class="fig" id="st-side"></div></div>
+<div class="view wide"><h4>Coupe de l'anneau : 3 ponts</h4><div class="fig" id="st-cut" style="min-height:300px"></div></div>
+</div>
+</div>
+<p class="note">Formes : [CHOIX] du dossier. Chiffres arrondis ; les modules sur câbles ne sont déroulés qu'en croisière et rentrés pour chaque poussée, manœuvre et saut.</p>
+</div></section>
+
+<script>
+{
+const CIRC=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)/2,Math.sin(i*Math.PI/16)/2]);
+const OCT=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8),Math.sin(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8)].map(v=>v*.96));
+const DRUM=[[.96,-.5],[1,-.42],[1,.42],[.96,.5],[.04,.5],[0,.42],[0,-.42],[.04,-.5]];
+const ships=[
+ {id:"estafette",n:"Estafette",role:"Monoplace MG",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",cargo:"quelques centaines de kg",crew:"1 pilote",grav:false,ch:"0,44 (22 kg par bond)",
+  txt:"Fer de lance aplati, ailerons repliés. Le moins cher des vaisseaux qui sautent ; ne se pose pas.",
+  side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
+  plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
+ {id:"proscrit",n:"Chasseur-courrier",role:"Courrier rapide (ex. : le Proscrit, de Lucan)",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",cargo:"25 t",crew:"4 couchettes ; 1 pilote suffit",grav:false,ch:"1 (50 kg par bond)",
+  txt:"Flèche trapue en corps portant. Descend au MC en laissant sa nacelle de propulsion en orbite.",
+  side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
+  plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
+ {id:"navette",n:"Navette",role:"Petit transporteur",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",cargo:"40 t",crew:"18 (3 + 15 passagers)",grav:false,ch:"1,8 (90 kg par bond)",
+  txt:"Delta épais à soute ventrale. Passagers et diplomatie, descend sur les mondes.",
+  side:[[1,.05],[.75,-.35],[.3,-.5],[0,-.42],[0,.2],[.2,.5],[.8,.45]],
+  plan:[[1,0],[.9,-.08],[.1,-.5],[0,-.42],[0,.42],[.1,.5],[.9,.08]]},
+ {id:"commerce",n:"Vaisseau de commerce",role:"La taille la plus rentable",L:28,W:28,H:28,b:40,drum:1,rad:50000,fw:100,mass:"5 000 t",cargo:"2 500 t",crew:"40 (36 + 4 passagers)",grav:true,mods:4,ml:15,mw:6,ch:"7 (350 kg par bond)",
+  txt:"Tambour aussi long que large : conteneurs autour d'un puits central, bouclier frontal, moteurs à l'arrière. Reste en orbite.",
+  side:DRUM,ribs:8,
+  front:CIRC},
+ {id:"guerre",n:"Navire de guerre",role:"Défense",L:48,W:48,H:48,b:70,drum:1,rad:150000,fw:150,mass:"30 000 t",cargo:"armement",crew:"200 (170 + 30 fusiliers)",grav:true,mods:6,ml:18,mw:7,ch:"22 (1,1 t par bond)",
+  txt:"Tambour à huit pans inclinés, qui dévient mieux les tirs. Modules rentrés au combat.",
+  side:DRUM,ribs:6,front:OCT},
+ {id:"amiral",n:"Vaisseau arche",role:"Puissance et prestige",L:155,W:155,H:155,b:220,drum:1,rad:500000,fw:400,mass:"500 000 t",cargo:"50 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",grav:true,mods:8,ml:40,mw:14,ch:"215 (11 t par bond)",
+  txt:"Tambour massif, hangars en couronne autour de la coque. Chaque saut est un événement politique.",
+  side:DRUM,ribs:10,front:CIRC,hang:1}
+];
+const R=224,f=v=>Math.round(v*10)/10;
+const P=(pts,cx,cy,sx,sy)=>pts.map(([x,y])=>f(cx+(x-.5)*sx)+","+f(cy+y*sy)).join(" ");
+const PF=(pts,cx,cy,sx,sy)=>pts.map(([x,y])=>f(cx+x*sx)+","+f(cy+y*sy)).join(" ");
+const hull=(pts,fn,cx,cy,sx,sy)=>`<polygon points="${fn(pts,cx,cy,sx,sy)}" fill="rgba(220,232,255,.14)" stroke="var(--line)" stroke-width="1.5" stroke-linejoin="round"/>`;
+const nice=t=>{const p=10**Math.floor(Math.log10(t));for(const m of[1,2,5,10])if(m*p>=t)return m*p;return 10*p};
+const bar=(x,y,s,maxPx)=>{const m=nice(maxPx/s/2);const w=m*s;return `<g><line x1="${x}" y1="${y}" x2="${f(x+w)}" y2="${y}" stroke="var(--line)" stroke-width="2"/><line x1="${x}" y1="${y-5}" x2="${x}" y2="${y+5}" stroke="var(--line)"/><line x1="${f(x+w)}" y1="${y-5}" x2="${f(x+w)}" y2="${y+5}" stroke="var(--line)"/><text x="${f(x+w+8)}" y="${y+4}">${m} m</text></g>`};
+const dimH=(x1,x2,y,t)=>`<line x1="${f(x1)}" y1="${f(y)}" x2="${f(x2)}" y2="${f(y)}" stroke="var(--soft)" marker-start="url(#a)" marker-end="url(#a)"/><text x="${f((x1+x2)/2)}" y="${f(y+17)}" text-anchor="middle">${t}</text>`;
+const dimV=(x,y1,y2,t)=>`<line x1="${f(x)}" y1="${f(y1)}" x2="${f(x)}" y2="${f(y2)}" stroke="var(--soft)" marker-start="url(#a)" marker-end="url(#a)"/><text x="${f(x+8)}" y="${f((y1+y2)/2+4)}">${t}</text>`;
+const defs=`<defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1L9 5L0 9" fill="none" stroke="var(--soft)" stroke-width="1.5"/></marker></defs>`;
+const fig=(el,draw)=>{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");el.appendChild(s);const go=()=>{const W=el.clientWidth,H=el.clientHeight;if(W>0)s.innerHTML=defs+draw(W,H)};const ro=new ResizeObserver(go);ro.observe(el)};
+
+const side=sh=>(W,H)=>{const pad=Math.max(44,W*.08),s=Math.min((W-2*pad)/sh.L,(H-96)/sh.H),cx=W/2,cy=(H-30)/2,sx=sh.L*s,sy=sh.H*s;
+ let o=hull(sh.side,P,cx,cy,sx,sy);
+ if(sh.ribs)for(let i=1;i<sh.ribs;i++){const x=cx-sx/2+sx*(.08+.84*i/sh.ribs);o+=`<line x1="${f(x)}" y1="${f(cy-sy/2+2)}" x2="${f(x)}" y2="${f(cy+sy/2-2)}" stroke="var(--line)" stroke-opacity=".35"/>`}
+ if(sh.hang)for(const yy of[-.38,.38])for(let i=0;i<5;i++)o+=`<rect x="${f(cx-sx/2+sx*(.15+i*.15))}" y="${f(cy+yy*sy-sy*.04)}" width="${f(sx*.09)}" height="${f(sy*.08)}" fill="var(--sky)" opacity=".55"/>`;
+ o+=`<rect x="${f(cx-sx/2-Math.max(4,sx*.04))}" y="${f(cy-sy*.12)}" width="${f(Math.max(4,sx*.04))}" height="${f(sy*.24)}" fill="var(--coral)" opacity=".8"/>`;
+ {const X=x=>cx+(x-.5)*sx,Y=y=>cy+y*sy,sp=x=>{let lo=1e9,hi=-1e9;const q=sh.side;for(let k=0;k<q.length;k++){const [x1,y1]=q[k],[x2,y2]=q[(k+1)%q.length];if((x-x1)*(x-x2)<=0&&x1!==x2){const y=y1+(y2-y1)*(x-x1)/(x2-x1);lo=Math.min(lo,y);hi=Math.max(hi,y)}}return [lo,hi]};
+  const lab=(x,y,t,up)=>`<text x="${f(x)}" y="${f(up?y-8:y+16)}" text-anchor="middle" font-size="12" fill="var(--soft)">${t}</text>`;
+  if(sh.plan){{const [ts]=sp(.9);o+=`<rect x="${f(X(.9)-sx*.025)}" y="${f(Y(ts)-3)}" width="${f(sx*.05)}" height="3" fill="#3a4252" stroke="var(--sky)"/>`+lab(X(.9),Y(ts)-2,"capteurs",1)}
+   {const hx=sh.id==="navette"?.84:.72,nh=sh.id==="estafette"?1:2,[t1,b1]=sp(hx),ym=(Y(t1)+Y(b1))/2-sy*.1,rr=Math.max(2,sy*.05);for(let k=0;k<nh;k++)o+=`<circle cx="${f(X(hx-k*.05))}" cy="${f(ym)}" r="${f(rr)}" fill="#1e5a85" stroke="#3a4252" stroke-width="1.5"/>`;o+=lab(X(hx),ym+rr+2,"hublots blindés")}
+   if(sh.id!=="estafette"){const dx=sh.id==="navette"?.55:.42,[t2,b2]=sp(dx),dh=Math.min(sy*.6,(sh.id==="navette"?2:1.9)*sx/sh.L),dw=(sh.id==="navette"?1.2:1)*sx/sh.L,ym=(Y(t2)+Y(b2))/2;o+=`<rect x="${f(X(dx)-dw/2)}" y="${f(ym-dh/2)}" width="${f(dw)}" height="${f(dh)}" fill="#e4e9f2" stroke="#3a4252" stroke-width="2"/>`+lab(X(dx),ym-dh/2,"sas",1)}
+   else{const [t3]=sp(.4);o+=`<rect x="${f(X(.4)-sx*.04)}" y="${f(Y(t3)-2)}" width="${f(sx*.08)}" height="3" fill="#e4e9f2"/>`+lab(X(.4),Y(t3),"trappe",1)}
+   if(sh.id==="navette")for(let x=.3;x<=.78;x+=.04){if(Math.abs(x-.55)<.05)continue;const [t4,b4]=sp(x),ym=(Y(t4)+Y(b4))/2-sy*.12;o+=`<rect x="${f(X(x)-sx*.012)}" y="${f(ym-sy*.035)}" width="${f(sx*.024)}" height="${f(sy*.07)}" fill="#ffd68a"/>`}
+   if(sh.id!=="estafette"){const x0=sh.id==="navette"?.24:.34,x1=sh.id==="navette"?.56:.56,[,b5]=sp((x0+x1)/2);o+=`<line x1="${f(X(x0))}" y1="${f(Y(b5)-2)}" x2="${f(X(x1))}" y2="${f(Y(b5)-2)}" stroke="#e4e9f2" stroke-width="3"/>`+lab(X((x0+x1)/2),Y(b5),"soute")}
+   if(sh.id==="proscrit"){const [t6]=sp(.25);o+=`<rect x="${f(X(.25)-sx*.07)}" y="${f(Y(t6)-4)}" width="${f(sx*.14)}" height="5" fill="#3a4252" stroke="#e4e9f2"/>`+lab(X(.25),Y(t6)-4,"collier d'amarrage",1)}}
+  else{for(const z of[.32,.68])o+=`<rect x="${f(X(z)-sx*.015)}" y="${f(cy-sy/2-sy*.03)}" width="${f(sx*.03)}" height="${f(sy*1.06)}" fill="#3a4252"/>`;
+   o+=lab(X(.32),cy-sy/2-sy*.03,"colliers tournants (câbles)",1);
+   o+=`<rect x="${f(X(.5)-sx*.11)}" y="${f(cy-sy*.16)}" width="${f(sx*.22)}" height="${f(sy*.32)}" fill="#e4e9f2" opacity=".85"/>`+lab(X(.5),cy+sy*.16,"porte de soute");
+   o+=`<rect x="${f(X(.2)-sx*.035)}" y="${f(cy-sy*.035)}" width="${f(sx*.07)}" height="${f(sy*.07)}" fill="#3a4252" stroke="#e4e9f2"/>`+lab(X(.2),cy+sy*.04,"sas");
+   o+=`<rect x="${f(X(1)+(sh.id==="commerce"?2:0))}" y="${f(cy-sy*.12)}" width="4" height="${f(sy*.24)}" fill="#e4e9f2"/>`+lab(X(1),cy-sy*.12,"port d'amarrage",1)}}
+ o+=dimH(cx-sx/2,cx+sx/2,cy+sy/2+16,String(sh.L).replace(".",",")+" m")+dimV(cx+sx/2+14,cy-sy/2,cy+sy/2,sh.H+" m");
+ o+=`<text x="${f(cx+sx/2)}" y="${f(cy-sy/2-10)}" text-anchor="end" fill="var(--soft)">avant</text>`;
+ return o+bar(16,H-16,s,W*.4)};
+
+const plan=sh=>(W,H)=>{const s=Math.min(W-90,H-50)/sh.b,cx=(W-30)/2,cy=(H-20)/2;let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sh.b*s/2)}" fill="rgba(127,216,255,.06)" stroke="var(--sky)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+ if(sh.plan){o+=hull(sh.plan,P,cx,cy,sh.L*s,sh.W*s)+dimV(cx+sh.b*s/2+12,cy-sh.W*s/2,cy+sh.W*s/2,sh.W+" m")}
+ else{o+=hull(sh.front,PF,cx,cy,sh.W*s,sh.H*s)+dimV(cx+sh.b*s/2+12,cy-sh.H*s/2,cy+sh.H*s/2,sh.H+" m")}
+ o+=`<text x="${f(cx)}" y="${f(cy-sh.b*s/2-8)}" text-anchor="middle" fill="var(--sky)">bulle de ${sh.b} m</text>`;
+ return o+bar(16,H-16,s,W*.4)};
+
+const cruise=sh=>(W,H)=>{const ext=R+sh.ml,s=Math.min(W-40,H-50)/(2*ext),cx=W/2,cy=(H-20)/2;
+ let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(R*s)}" fill="none" stroke="var(--soft)" stroke-dasharray="3 6"/>`;
+ const hr=Math.max(sh.W,sh.H)/2*s;
+ for(let i=0;i<sh.mods;i++){const a=i*2*Math.PI/sh.mods-Math.PI/2,c=Math.cos(a),n=Math.sin(a),x=cx+c*R*s,y=cy+n*R*s,col=i%2?"var(--line)":"var(--coral)";
+  o+=`<line x1="${f(cx+c*hr)}" y1="${f(cy+n*hr)}" x2="${f(x)}" y2="${f(y)}" stroke="${col}" stroke-width="1.2"/>`;
+  const ml=Math.max(8,sh.ml*s),mw=Math.max(4,sh.mw*s);
+  o+=`<rect x="${f(-ml/2)}" y="${f(-mw/2)}" width="${f(ml)}" height="${f(mw)}" fill="${col}" transform="translate(${f(x)} ${f(y)}) rotate(${f(a*180/Math.PI+90)})"/>`}
+ o+=hull(sh.front,PF,cx,cy,sh.W*s<6?6:sh.W*s,sh.H*s<6?6:sh.H*s);
+ const r1=R*s+22,arc=(r,a0,a1,col,sw)=>{const x0=cx+r*Math.cos(a0),y0=cy+r*Math.sin(a0),x1=cx+r*Math.cos(a1),y1=cy+r*Math.sin(a1);return `<path d="M${f(x0)} ${f(y0)}A${f(r)} ${f(r)} 0 0 ${sw} ${f(x1)} ${f(y1)}" fill="none" stroke="${col}" stroke-width="2" marker-end="url(#a)"/>`};
+ o+=arc(Math.min(r1,Math.min(W,H)/2-8),-2.6,-2.0,"var(--coral)",1)+arc(Math.min(r1,Math.min(W,H)/2-8),2.6,2.0,"var(--line)",0);
+ o+=`<text x="12" y="20">Rayon ${R} m · 2 tr/min · 1 g</text><text x="12" y="38" fill="var(--soft)">${sh.mods} modules, par paires en sens opposés</text>`;
+ return o+bar(16,H-16,s,W*.35)};
+
+
+const radDrum=sh=>(W,H)=>{const Lr=sh.rad/2/sh.fw,spL=Lr+sh.L*.3,r=sh.W/2,sw=Math.max(r*.16,2),ext=R+sh.ml;
+ const totX=sh.L+spL+sh.L*.1,totY=Math.max(2*sh.fw+sw,2*ext*.0+2*sh.fw);const s=Math.min((W-40)/totX,(H-130)/Math.max(2*sh.fw+sw,sh.W)),
+ x0=20+(W-40-totX*s)/2+(spL+sh.L*.1)*s,cy=(H-10)/2+30;// x0 = arrière de la coque
+ const X=v=>x0+v*s;let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>`;
+ o+=`<rect x="${f(X(-spL))}" y="${f(cy-sw*s/2)}" width="${f(spL*s)}" height="${f(Math.max(2,sw*s))}" fill="rgba(220,232,255,.25)" stroke="var(--line)"/>`;
+ const fx=X(-sh.L*.15-Lr);for(const sg of[-1,1]){const y=sg<0?cy-sw*s/2-sh.fw*s:cy+sw*s/2;o+=`<rect x="${f(fx)}" y="${f(y)}" width="${f(Lr*s)}" height="${f(sh.fw*s)}" fill="url(#g${sh.id})" opacity=".75"/>`}
+ o+=`<rect x="${f(X(0)-Math.max(3,sh.W*.05*s))}" y="${f(cy-Math.max(3,sh.W*.1*s))}" width="${f(Math.max(3,sh.W*.05*s))}" height="${f(Math.max(6,sh.W*.2*s))}" fill="var(--coral)" opacity=".9"/>`;
+ o+=`<rect x="${f(X(0))}" y="${f(cy-r*s)}" width="${f(Math.max(3,sh.L*s))}" height="${f(Math.max(3,sh.W*s))}" fill="rgba(220,232,255,.14)" stroke="var(--line)" stroke-width="1.5"/>`;
+ for(const z of[.32,.68]){const x=X(sh.L*z),yt=Math.max(cy-ext*s,46),yb=Math.min(cy+ext*s,H-30);o+=`<line x1="${f(x)}" y1="${f(yt)}" x2="${f(x)}" y2="${f(yb)}" stroke="var(--coral)" stroke-dasharray="4 5" stroke-opacity=".7"/>`}
+ o+=dimH(fx,fx+Lr*s,cy-sw*s/2-sh.fw*s-24,Math.round(Lr).toLocaleString("fr-FR")+" m");
+ o+=`<text x="${f(X(sh.L))}" y="${f(cy-r*s-8)}" text-anchor="end" fill="var(--soft)">avant</text>`;
+ const a=(sh.rad/10000).toLocaleString("fr-FR")+" hectares";
+ o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C, en ailettes sur une épine arrière</text><text x="12" y="38" fill="var(--soft)">Moteurs encastrés à l'arrière de la coque, inclinés hors du plan des ailettes ; pointillés : rotation des modules</text><text x="12" y="56" fill="var(--soft)">Pour le saut : épine télescopique rentrée dans le tambour, ailettes repliées</text>`;
+ return o+bar(16,H-14,s,W*.35)};
+const radv=sh=>sh.drum?radDrum(sh):(W,H)=>{const pw=sh.rad/2/sh.L,span=2*pw+sh.W,s=Math.min((W-40)/span,(H-70)/sh.L),cx=W/2,cy=(H-10)/2,hl=sh.L*s,hw=Math.max(3,sh.W*s),pp=pw*s;
+ let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb199"/></linearGradient></defs>`;
+ o+=`<rect x="${f(cx-hw/2-pp)}" y="${f(cy-hl/2)}" width="${f(pp)}" height="${f(hl)}" fill="url(#g${sh.id})" opacity=".75" transform="rotate(180 ${f(cx-hw/2-pp/2)} ${f(cy)})"/><rect x="${f(cx+hw/2)}" y="${f(cy-hl/2)}" width="${f(pp)}" height="${f(hl)}" fill="url(#g${sh.id})" opacity=".75"/>`;
+ o+=sh.plan?hull(sh.plan.map(([x,y])=>[y+.5,x-.5]),P,cx,cy,hw,hl):`<rect x="${f(cx-hw/2)}" y="${f(cy-hl/2)}" width="${f(hw)}" height="${f(hl)}" fill="rgba(220,232,255,.14)" stroke="var(--line)" stroke-width="1.5"/>`;
+ const a=sh.rad>=10000?(sh.rad/10000).toLocaleString("fr-FR")+" hectares":sh.rad.toLocaleString("fr-FR")+" m²";
+ o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C</text><text x="12" y="38" fill="var(--soft)">Déployés pendant l'approche à 0,02 g ; repliés avant chaque saut</text>`;
+ return o+bar(16,H-14,s,W*.35)};
+document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":"Apesanteur"}</span><p>${sh.txt}</p><dl>
+<dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b} m</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd><dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
+<div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"} dans sa bulle</h4><div class="fig" id="${sh.id}-p"></div></div><div class="view wide"><h4>En approche, radiateurs déployés (vue de dessus)</h4><div class="fig" id="${sh.id}-r"></div></div>${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
+ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));fig(document.getElementById(sh.id+"-r"),radv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
+
+document.getElementById("legend").innerHTML=ships.map((sh,i)=>`<li><b>${i+1}</b>${sh.n} (${sh.drum?"tambour de "+sh.L:sh.L} m)</li>`).join("");
+fig(document.getElementById("lineup"),(W,H)=>{const gap=14,tot=ships.reduce((t,sh)=>t+sh.L,0)+gap*(ships.length-1),s=Math.min((W-32)/tot,(H-110)/155),base=H-34;let x=16+(W-32-tot*s)/2,o=`<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--soft)" stroke-opacity=".5"/>`;
+ ships.forEach((sh,i)=>{const sx=sh.L*s,sy=sh.H*s,cx=x+sx/2,cy=base-sy/2;o+=hull(sh.side,P,cx,cy,Math.max(sx,2),Math.max(sy,1.5));const ly=base-155*s-22-(i<3?(2-i)*22:0);o+=`<line x1="${f(cx)}" y1="${f(base-sy-3)}" x2="${f(cx)}" y2="${f(ly+8)}" stroke="var(--soft)" stroke-opacity=".7"/><circle cx="${f(cx)}" cy="${f(ly)}" r="10" fill="var(--bg)" stroke="var(--line)"/><text x="${f(cx)}" y="${f(ly+4.5)}" text-anchor="middle">${i+1}</text>`;x+=sx+gap*s});
+ return o+bar(16,H-12,s,W*.3)});
+
+fig(document.getElementById("st-front"),(W,H)=>{const s=(Math.min(W,H-30)-30)/(2*R),cx=W/2,cy=(H-24)/2,am=ships[5];let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((R-6)*s)}" fill="none" stroke="var(--coral)" stroke-width="${f(Math.max(3,12*s))}"/>`;
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;o+=`<line x1="${f(cx+Math.cos(a)*16*s)}" y1="${f(cy+Math.sin(a)*16*s)}" x2="${f(cx+Math.cos(a)*(R-12)*s)}" y2="${f(cy+Math.sin(a)*(R-12)*s)}" stroke="var(--line)" stroke-width="1.5"/>`}
+ o+=`<polygon points="${P(am.side,cx,cy,am.L*s,am.H*s)}" fill="none" stroke="var(--sky)" stroke-dasharray="4 4"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(Math.max(5,16*s))}" fill="var(--deep)" stroke="var(--line)"/>`;
+ o+=`<text x="${f(cx)}" y="${f(cy+am.H*s/2+16)}" text-anchor="middle" fill="var(--sky)">arche, 155 m</text>`+dimH(cx-R*s,cx+R*s,cy+R*s+12,"448 m de diamètre");
+ return o});
+
+fig(document.getElementById("st-side"),(W,H)=>{const sp=260,s=Math.min((W-60)/sp,(H-70)/(2*R)),cx=W/2,cy=(H-30)/2;let o=`<rect x="${f(cx-sp*s/2)}" y="${f(cy-8*s-2)}" width="${f(sp*s)}" height="${f(16*s+4)}" fill="rgba(220,232,255,.14)" stroke="var(--line)"/>`;
+ [-50,50].forEach((d,i)=>{const x=cx+d*s;o+=`<rect x="${f(x-10*s)}" y="${f(cy-R*s)}" width="${f(Math.max(3,20*s))}" height="${f(2*R*s)}" fill="var(--coral)" opacity="${i?.65:.9}"/><text x="${f(x)}" y="${f(cy-R*s-8)}" text-anchor="middle">${i?"sens inverse":"sens horaire"}</text>`});
+ o+=`<rect x="${f(cx+sp*s/2)}" y="${f(cy-14*s)}" width="${f(12*s+4)}" height="${f(28*s)}" fill="var(--sky)" opacity=".8"/><text x="${f(cx+sp*s/2-4)}" y="${f(cy+30*s+14)}" text-anchor="end" fill="var(--sky)">quais sur l'épine fixe</text>`;
+ return o+bar(16,H-14,s,W*.3)});
+
+fig(document.getElementById("st-cut"),(W,H)=>{const s=Math.min((W-260)/20,(H-124)/12),x0=Math.max(40,(W-20*s)/2-60),y0=40;let o=`<rect x="${f(x0)}" y="${f(y0)}" width="${f(20*s)}" height="${f(12*s)}" fill="rgba(220,232,255,.1)" stroke="var(--line)" stroke-width="2"/>`;
+ const g=["0,96 g, pont du haut","0,98 g, pont du milieu","1 g, pont du bas"];
+ for(let k=0;k<3;k++){const y=y0+(k+1)*4*s;if(k<2)o+=`<line x1="${f(x0)}" y1="${f(y)}" x2="${f(x0+20*s)}" y2="${f(y)}" stroke="var(--line)" stroke-opacity=".6"/>`;o+=`<text x="${f(x0+20*s+14)}" y="${f(y-2*s+4)}">${g[k]}</text>`}
+ o+=`<rect x="${f(x0)}" y="${f(y0+12*s)}" width="${f(20*s)}" height="6" fill="var(--coral)"/><text x="${f(x0)}" y="${f(y0+12*s+24)}" fill="var(--coral)">blindage et sol, côté extérieur</text><text x="${f(x0)}" y="${f(y0-10)}" fill="var(--soft)">vers l'axe de rotation</text>`;
+ return o+dimH(x0,x0+20*s,y0+12*s+44,"20 m")+dimV(x0-14,y0,y0+12*s,"")+`<text x="${f(x0-18)}" y="${f(y0+6*s+4)}" text-anchor="end">12 m</text>`});
+}
+</script>
+</body>
+</html>

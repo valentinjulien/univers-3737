@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vaisseaux en 3D</title>
+<meta name="claude:search" content="Visionneuse 3D interactive des vaisseaux et de la station orbitale d'un univers de science-fiction réaliste : on choisit une classe, on fait tourner et on zoome le modèle, et on affiche ou masque la bulle de distorsion, les radiateurs et les modules habitables qui tournent au bout de câbles. Modèles à l'échelle sur fond d'espace sombre, comme une maquette de chantier spatial.">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference for a writer, technical and calm
+   IDEA a shipyard model viewer: one model on a turntable in deep space, specs beside it
+   PICTURE the live 3D model filling the screen, rotating modules and glowing radiators
+   COLOUR fixed night palette: space black-blue, steel hulls, coral modules, red-hot radiators, sky bubble
+   TYPE Barlow Condensed titles, Barlow text
+   LAYOUT laptop: model full screen, class picker on top, specs panel bottom-left; phone: picker scrolls, panel below model */
+:root{color-scheme:dark;--bg:#05080f;--ink:#eef3ff;--soft:#9fb0cc;--line:rgba(200,215,240,.25);--coral:#ff8a6b;--sky:#7fd8ff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
+#app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+header{padding:12px max(16px,3vw) 10px;border-bottom:1px solid var(--line);background:rgba(5,8,15,.85);z-index:2}
+h1{font:700 clamp(24px,3vw,34px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.pick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.pick button{flex:none;font:600 15px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:9px 14px;min-height:44px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pick button:focus-visible,.tog input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+#stage{position:relative}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.panel{position:absolute;left:max(16px,3vw);bottom:16px;width:min(360px,calc(100% - 32px));background:rgba(8,13,24,.86);border:1px solid var(--line);padding:14px 16px;backdrop-filter:blur(6px)}
+.panel h2{font:700 26px/1.05 "Barlow Condensed";margin:0}
+.panel p{color:var(--soft);font-size:14px;margin:6px 0 10px}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0 0 10px;font-size:14px}
+dt{color:var(--soft)}dd{margin:0}
+.tog{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:15px}
+.tog label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}
+.tog input{width:18px;height:18px;accent-color:var(--coral)}
+.hint{position:absolute;right:16px;top:12px;color:var(--soft);font-size:13px;text-align:right}
+.tip{position:absolute;pointer-events:none;background:rgba(8,13,24,.92);border:1px solid var(--line);color:var(--ink);font-size:14px;padding:5px 9px;white-space:nowrap;transform:translate(14px,-50%);display:none;z-index:3}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels div{position:absolute;font-size:12.5px;line-height:1.2;color:var(--ink);background:rgba(8,13,24,.78);border-left:2px solid var(--coral);padding:2px 6px;white-space:nowrap;transform:translate(6px,-50%)}
+#labels div::before{content:"";position:absolute;left:-7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--coral)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
+@media(max-width:600px){.panel{bottom:8px;padding:10px 12px}.panel p{display:none}dl{font-size:13px}.hint{display:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<h1>Vaisseaux et station, en 3D</h1>
+<div class="pick" id="pick" role="group" aria-label="Choisir un modèle"></div>
+</header>
+<div id="stage">
+<div id="load">Chargement du moteur 3D…</div>
+<div class="hint">Glisser pour tourner · molette ou pincer pour zoomer<br>Survoler ou toucher une pièce pour son nom</div>
+<div id="labels"></div><div class="tip" id="tip"></div>
+<div class="panel" id="panel"></div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const M=[
+ {id:"estafette",n:"Estafette",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",crew:"1 pilote",txt:"Monoplace MG en fer de lance. Apesanteur ; ne se pose pas.",
+  side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
+  plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
+ {id:"proscrit",n:"Chasseur-courrier",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",crew:"4 couchettes ; 1 pilote suffit",txt:"Corps portant trapu. Le Proscrit, le vaisseau de Lucan, est un chasseur-courrier. Apesanteur ; descend au MC sans sa nacelle.",
+  side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
+  plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
+ {id:"navette",n:"Navette",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",crew:"18 (3 + 15 passagers)",txt:"Delta épais à soute ventrale. Passagers et diplomatie.",
+  side:[[1,.05],[.75,-.35],[.3,-.5],[0,-.42],[0,.2],[.2,.5],[.8,.45]],
+  plan:[[1,0],[.9,-.08],[.1,-.5],[0,-.42],[0,.42],[.1,.5],[.9,.08]]},
+ {id:"commerce",n:"Vaisseau de commerce",L:28,D:28,seg:40,b:40,rad:50000,fw:100,mods:4,ml:15,mw:6,mass:"5 000 t",crew:"40 (36 + 4 passagers)",txt:"Tambour de conteneurs, bouclier frontal. 1 g grâce à 4 modules sur câbles de 224 m."},
+ {id:"guerre",n:"Navire de guerre",L:48,D:48,seg:8,b:70,rad:150000,fw:150,mods:6,ml:18,mw:7,mass:"30 000 t",crew:"200 (170 + 30 fusiliers)",txt:"Tambour à huit pans de blindage incliné. Modules rentrés au combat."},
+ {id:"amiral",n:"Vaisseau arche",L:155,D:155,seg:48,b:220,rad:500000,fw:400,mods:8,ml:40,mw:14,mass:"500 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",txt:"Tambour massif, hangars en couronne. Chaque saut est un événement politique."},
+ {id:"station",n:"Station orbitale",st:1,txt:"Deux anneaux de 224 m de rayon tournent en sens inverse autour d'une épine fixe qui porte les quais. Seul objet rond de l'univers."}
+];
+const R=224,W2=2*Math.PI/60*2; // 2 tr/min en rad/s
+const pick=document.getElementById("pick"),panel=document.getElementById("panel"),stage=document.getElementById("stage");
+pick.innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===3}">${m.n}</button>`).join("");
+const opt={bubble:true,rad:true,mods:true,spin:true,labels:false,jump:false};let tail=null,fold=null;
+if(!window.THREE){document.getElementById("load").textContent="Le moteur 3D n'a pas pu se charger.";}
+else{
+document.getElementById("load").remove();
+const ren=new THREE.WebGLRenderer({antialias:true});ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=1.05;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.setPixelRatio(Math.min(2,devicePixelRatio));stage.prepend(ren.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x05080f);
+const cam=new THREE.PerspectiveCamera(40,1,0.1,1e6);
+const ctl=new THREE.OrbitControls(cam,ren.domElement);ctl.enableDamping=true;
+scene.add(new THREE.HemisphereLight(0x8fb4ff,0x0a0806,.18));
+const SUN=new THREE.Vector3(1,.75,.55).normalize();
+const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.position.copy(SUN);scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0004;
+const fill=new THREE.DirectionalLight(0x4f86d8,.45);fill.position.set(-.4,-1,-.3);scene.add(fill); // lumière renvoyée par la planète
+// carte d'environnement : ciel noir, soleil, lueur bleue de la planète en dessous
+{const es=new THREE.Scene(),sg=new THREE.SphereGeometry(50,32,16),col=[],P=sg.attributes.position;
+ for(let i=0;i<P.count;i++){const y=P.getY(i)/50,b=Math.max(0,-y);col.push(.01+.10*b*b,.02+.20*b*b,.04+.42*b*b)}
+ sg.setAttribute("color",new THREE.Float32BufferAttribute(col,3));es.add(new THREE.Mesh(sg,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.BackSide})));
+ const sd=new THREE.Mesh(new THREE.SphereGeometry(4,16,8),new THREE.MeshBasicMaterial({color:new THREE.Color(30,28,24)}));sd.position.copy(SUN).multiplyScalar(40);es.add(sd);
+ const pm=new THREE.PMREMGenerator(ren);scene.environment=pm.fromScene(es,.04).texture;pm.dispose()}
+// textures procédurales
+const cv=(w,h,fn)=>{const c=document.createElement("canvas");c.width=w;c.height=h;fn(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t};
+let seed=3;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const panelTex=cv(512,512,(x,w,h)=>{x.fillStyle="#98a2b2";x.fillRect(0,0,w,h);
+ for(let i=0;i<70;i++){const g=152+Math.floor(rnd()*16)-8;x.fillStyle=`rgb(${g-8},${g},${g+12})`;const a=Math.floor(rnd()*8)*64,b=Math.floor(rnd()*8)*64;x.fillRect(a,b,64*(1+Math.floor(rnd()*2)),64*(1+Math.floor(rnd()*2)))}
+ for(let i=0;i<4000;i++){const g=Math.floor(120+rnd()*70);x.fillStyle=`rgba(${g},${g},${g+10},.1)`;x.fillRect(rnd()*w,rnd()*h,2,2)}
+ x.strokeStyle="rgba(40,46,58,.45)";x.lineWidth=2;for(let i=0;i<=8;i++){x.beginPath();x.moveTo(i*64,0);x.lineTo(i*64,h);x.stroke();x.beginPath();x.moveTo(0,i*64);x.lineTo(w,i*64);x.stroke()}
+ x.fillStyle="rgba(30,36,48,.6)";for(let i=0;i<8;i++)for(let j=0;j<8;j++){[[4,4],[60,4],[4,60],[60,60]].forEach(([a,b])=>x.fillRect(i*64+a-1,j*64+b-1,2,2))}});
+panelTex.encoding=THREE.sRGBEncoding;
+const roughTex=cv(256,256,(x,w,h)=>{x.fillStyle="#7a7a7a";x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){const g=Math.floor(90+rnd()*90);x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(rnd()*w,rnd()*h,3,3)}});
+const radTex=cv(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#ff9a5c");g.addColorStop(.5,"#ff5a2a");g.addColorStop(1,"#c2280f");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="rgba(60,10,0,.55)";for(let i=0;i<w;i+=8)x.fillRect(i,0,2,h)});
+radTex.encoding=THREE.sRGBEncoding;
+const hullMat=(ru,rv,flat)=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,map:panelTex.clone(),roughnessMap:roughTex,metalness:.6,roughness:.55,flatShading:!!flat});m.map.needsUpdate=true;m.map.repeat.set(ru,rv);return m};
+// ciel : étoiles, soleil, planète, fixés à la caméra
+const sky=new THREE.Group();scene.add(sky);
+{const n=4000,p=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const u=rnd()*2-1,a=rnd()*6.283,q=Math.sqrt(1-u*u);p.set([q*Math.cos(a)*900,u*900,q*Math.sin(a)*900],i*3);const t=rnd(),k=.4+rnd()*.6;c.set(t<.2?[k,k*.8,k*.6]:t<.4?[k*.75,k*.85,k]:[k,k,k],i*3)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setAttribute("color",new THREE.BufferAttribute(c,3));
+ const st=new THREE.Points(g,new THREE.PointsMaterial({size:1.6,sizeAttenuation:false,vertexColors:true,depthWrite:false}));st.renderOrder=-10;sky.add(st);
+ const glow=cv(256,256,(x,w,h)=>{const g=x.createRadialGradient(128,128,0,128,128,128);g.addColorStop(0,"rgba(255,250,235,1)");g.addColorStop(.08,"rgba(255,240,210,.9)");g.addColorStop(.25,"rgba(255,200,140,.25)");g.addColorStop(1,"rgba(255,180,120,0)");x.fillStyle=g;x.fillRect(0,0,w,h)});
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glow,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.position.copy(SUN).multiplyScalar(850);sp.scale.set(160,160,1);sp.renderOrder=-9;sky.add(sp);
+ const pt=cv(1024,512,(x,w,h)=>{x.fillStyle="#1d4f8f";x.fillRect(0,0,w,h);for(let i=0;i<260;i++){const cx=rnd()*w,cy=h*.15+rnd()*h*.7,r=8+rnd()*46;x.fillStyle=rnd()<.6?"rgba(92,118,70,.55)":"rgba(150,128,88,.5)";x.beginPath();x.arc(cx,cy,r,0,6.283);x.fill()}
+  x.fillStyle="#e8eef5";x.fillRect(0,0,w,h*.035);x.fillRect(0,h*.965,w,h*.035);for(let i=0;i<500;i++){x.fillStyle="rgba(255,255,255,.18)";x.beginPath();x.ellipse(rnd()*w,rnd()*h,10+rnd()*60,3+rnd()*10,0,0,6.283);x.fill()}});
+ pt.encoding=THREE.sRGBEncoding;
+ const pl=new THREE.Mesh(new THREE.SphereGeometry(170,64,32),new THREE.MeshStandardMaterial({map:pt,roughness:.9,metalness:0,depthWrite:false}));pl.position.set(-260,-600,-430);pl.rotation.z=.3;pl.renderOrder=-8;sky.add(pl);
+ const atm=new THREE.Mesh(new THREE.SphereGeometry(178,64,32),new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.BackSide,uniforms:{s:{value:SUN}},
+  vertexShader:"varying vec3 n;varying vec3 v;varying vec3 wn;void main(){n=normalize(normalMatrix*normal);wn=normalize(mat3(modelMatrix)*normal);vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
+  fragmentShader:"uniform vec3 s;varying vec3 n;varying vec3 v;varying vec3 wn;void main(){float f=pow(1.-abs(dot(n,v)),3.);float l=clamp(dot(-wn,s)*.8+.35,0.,1.);gl_FragColor=vec4(vec3(.35,.6,1.)*f*l*2.,1.);}"}));
+ atm.position.copy(pl.position);atm.renderOrder=-7;sky.add(atm)}
+const steel=new THREE.MeshStandardMaterial({color:0x9aa6b8,metalness:.55,roughness:.45,flatShading:true});
+const dark=new THREE.MeshStandardMaterial({color:0x3a4252,metalness:.6,roughness:.5,roughnessMap:roughTex});
+const coral=new THREE.MeshStandardMaterial({color:0xb8432a,roughness:.55,metalness:.1,roughnessMap:roughTex});
+const hot=new THREE.MeshStandardMaterial({color:0x331008,map:radTex,emissive:0xffffff,emissiveMap:radTex,emissiveIntensity:.8,roughness:.7,side:THREE.DoubleSide});
+const skin=new THREE.MeshStandardMaterial({color:0x9aa6b8,metalness:.5,roughness:.42});
+const doorM=new THREE.MeshStandardMaterial({color:0xe4e9f2,metalness:.25,roughness:.45});
+const winM=new THREE.MeshStandardMaterial({color:0xffe2a8,emissive:0xffcf7a,emissiveIntensity:.9});
+const cano=new THREE.MeshStandardMaterial({color:0x10263a,metalness:.3,roughness:.08,emissive:0x0a3a5a,emissiveIntensity:.35});
+const lamp=c=>new THREE.MeshBasicMaterial({color:c});
+const glass=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0}},
+ vertexShader:"varying vec3 n;varying vec3 v;varying vec3 o;void main(){n=normalize(normalMatrix*normal);o=position;vec4 p=modelViewMatrix*vec4(position,1.);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}",
+ fragmentShader:"uniform float t;varying vec3 n;varying vec3 v;varying vec3 o;void main(){float f=pow(1.-abs(dot(n,v)),2.2);float r=.5+.5*sin(length(o.xy)*.0+o.z*.0+t);vec3 c=mix(vec3(.25,.7,1.),vec3(.7,.5,1.),f);gl_FragColor=vec4(c*(f*.85+.025)*(.85+.15*sin(t*1.3+o.y*.3)),1.);}"});
+const wire=new THREE.MeshBasicMaterial({color:0x7fd8ff,wireframe:true,transparent:true,opacity:.05,depthWrite:false});
+const cableM=new THREE.LineBasicMaterial({color:0xffc2b0});
+let root=null,spinners=[],modState=null,cur=null;
+let T="";const mesh=(g,m)=>{const o=new THREE.Mesh(g,m);if(T)o.userData.label=T;return o};
+const bellM=new THREE.MeshStandardMaterial({color:0x6b4a36,metalness:.8,roughness:.35,side:THREE.DoubleSide});
+function engine(grp,x,y,z,re,cant){const e=new THREE.Group(),D=re*3.1;e.position.set(x,y-Math.sin(cant)*D,z+Math.cos(cant)*D);e.rotation.x=cant;
+ T="Moteur à fusion (chambre et bobines du col magnétique)";const h=mesh(new THREE.CylinderGeometry(re*.62,re*.62,re*1.2,24),dark);h.rotation.x=Math.PI/2;h.position.z=-re*.6;e.add(h);
+ const ring=mesh(new THREE.TorusGeometry(re*.5,re*.12,10,32),dark);ring.position.z=-re*1.25;e.add(ring);
+ T="Tuyère (s'ouvre vers l'arrière)";const pts=[];for(let k=0;k<=12;k++){const u=k/12;pts.push(new THREE.Vector2(re*(.32+.68*Math.pow(u,.7)),-re*1.2-u*re*1.9))}
+ const b=mesh(new THREE.LatheGeometry(pts,32),bellM);b.rotation.x=-Math.PI/2;b.rotation.x=0;const bw=new THREE.Group();bw.add(b);bw.rotation.x=Math.PI/2;bw.scale.y=1;e.add(bw);
+ T="Tuyère encastrée dans la coque (pour tenir dans la bulle)";const hole=mesh(new THREE.CircleGeometry(re*1.12,32),new THREE.MeshBasicMaterial({color:0x07090d}));hole.rotation.y=Math.PI;hole.position.set(x,y,z-.02);grp.add(hole);
+ const rim=mesh(new THREE.TorusGeometry(re*1.12,re*.06,8,40),bellM);rim.position.set(x,y,z-.01);grp.add(rim);
+ grp.add(e);return e}
+function span(poly,x){let lo=1e9,hi=-1e9;for(let k=0;k<poly.length;k++){const [x1,y1]=poly[k],[x2,y2]=poly[(k+1)%poly.length];if((x-x1)*(x-x2)<=0&&x1!==x2){const y=y1+(y2-y1)*(x-x1)/(x2-x1);lo=Math.min(lo,y);hi=Math.max(hi,y)}else if(x1===x&&x2===x){lo=Math.min(lo,y1,y2);hi=Math.max(hi,y1,y2)}}return [lo,hi]}
+function sec(m,x){const [a,b]=span(m.plan,x),[t,u]=span(m.side,x);return {w:Math.max(.03,Math.max(-a,b)*m.W),yt:-t*m.H,yb:-u*m.H,z:(x-.5)*m.L}}
+function loft(m){const N=80,K=48,n=2.6,pos=[],idx=[],uv=[];
+ for(let i=0;i<=N;i++){const x=.001+.998*i/N,c=sec(m,x),yc=(c.yt+c.yb)/2,h=Math.max(.03,(c.yt-c.yb)/2);
+  for(let k=0;k<=K;k++){uv.push(k/K,i/N);const q=k/K*6.283,cs=Math.cos(q),sn=Math.sin(q);pos.push(c.w*Math.sign(cs)*Math.abs(cs)**(2/n),yc+h*Math.sign(sn)*Math.abs(sn)**(2/n),c.z)}}
+ const K1=K+1;for(let i=0;i<N;i++)for(let k=0;k<K;k++){const a=i*K1+k,b=a+1,c=a+K1,d=b+K1;idx.push(a,b,d,a,d,c)}
+ const c0=sec(m,.001),ci=pos.length/3;pos.push(0,(c0.yt+c0.yb)/2,c0.z);uv.push(.5,0);for(let k=0;k<K;k++)idx.push(ci,k+1,k);
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
+function at(m,x,side){const c=sec(m,x);return side==="top"?new THREE.Vector3(0,c.yt,c.z):side==="bot"?new THREE.Vector3(0,c.yb,c.z):new THREE.Vector3(side*c.w*.97,(c.yt+c.yb)/2,c.z)}
+function small(m){const g=new THREE.Group();T="Coque (plaques de blindage)";g.add(mesh(loft(m),hullMat(Math.max(2,Math.round((m.W+m.H)*.45)),Math.max(2,Math.round(m.L/3)))));const L=m.L,H=m.H;
+ const put=(geo,mat,p,sx)=>{const o=mesh(geo,mat);o.position.copy(p);if(sx)o.scale.set(...sx);g.add(o);return o};
+ // verrière
+ // pas de verrière : poste de pilotage aveugle au cœur de la coque
+ T="Capteurs de pilotage (caméras, radar, lidar)";{const sx=.9,c=sec(m,sx),hz=Math.min(.35,c.w*.5);const base=put(new THREE.BoxGeometry(hz*2,.12,hz*1.6),dark,new THREE.Vector3(0,c.yt+.02,c.z));
+  [-1,0,1].forEach(k=>{const l=mesh(new THREE.SphereGeometry(hz*.32,12,8,0,6.283,0,Math.PI/2),cano);l.position.set(k*hz*.65,c.yt+.08,c.z);g.add(l)})}
+ T="Hublot blindé à volet (secours et moral)";{const hx=m.id==="navette"?.84:.72,nh=m.id==="estafette"?1:2,rh=m.id==="estafette"?.12:.18;
+  [-1,1].forEach(sd=>{for(let k=0;k<nh;k++){const p=at(m,hx-k*.05,sd);p.y+=H*.1;p.x+=sd*.04;const w=mesh(new THREE.CylinderGeometry(rh,rh,.06,20),cano);w.rotation.z=Math.PI/2;w.position.copy(p);g.add(w);
+   const fr=mesh(new THREE.TorusGeometry(rh*1.15,rh*.18,6,20),dark);fr.rotation.y=Math.PI/2;fr.position.copy(p);fr.position.x+=sd*.02;g.add(fr)}})}
+ // portes et sas
+ const door=(x,s,h,w)=>{T="Sas d'équipage";const p=at(m,x,s);const fr=put(new THREE.BoxGeometry(.12,h+.16,w+.16),dark,p);const d=put(new THREE.BoxGeometry(.14,h,w),doorM,p);fr.position.x+=s*.02;d.position.x+=s*.05};
+ if(m.id==="proscrit"){door(.42,-1,1.9,1);T="Trappe de soute";const b=at(m,.45,"bot");put(new THREE.BoxGeometry(m.W*.28,.06,L*.22),doorM,b.add(new THREE.Vector3(0,.01,0)));
+  T="Trappe du train d'atterrissage";[[.82,0],[.3,-1],[.3,1]].forEach(([x,sx])=>{const q=at(m,x,"bot");q.x=sx*sec(m,x).w*.45;put(new THREE.BoxGeometry(.7,.06,1.1),dark,q.add(new THREE.Vector3(0,-.03,0)))});
+  T="Collier d'amarrage (dos)";const t=at(m,.25,"top");const col=mesh(new THREE.CylinderGeometry(.9,.9,.35,24),dark);col.position.copy(t);g.add(col);put(new THREE.CylinderGeometry(.6,.6,.38,24),doorM,t)}
+ if(m.id==="navette"){door(.55,-1,2,1.2);door(.55,1,2,1.2);
+  T="Hublots de la cabine passagers";for(let x=.3;x<=.78;x+=.04)[-1,1].forEach(sd=>{if(Math.abs(x-.55)<.05)return;const p=at(m,x,sd);p.y+=H*.12;p.x+=sd*.06;put(new THREE.BoxGeometry(.08,.35,.45),winM,p)});
+  T="Portes de la soute ventrale";[-1,1].forEach(sd=>{const b=at(m,.4,"bot");b.x=sd*m.W*.08;put(new THREE.BoxGeometry(m.W*.15,.06,L*.32),doorM,b.add(new THREE.Vector3(0,.01,0)))});
+  T="Trappe du train d'atterrissage";[[.85,0],[.25,-1],[.25,1]].forEach(([x,sx])=>{const q=at(m,x,"bot");q.x=sx*sec(m,x).w*.45;put(new THREE.BoxGeometry(.9,.06,1.4),dark,q.add(new THREE.Vector3(0,-.03,0)))})}
+ if(m.id==="estafette"){T="Trappe d'accès du pilote";const t=at(m,.4,"top");put(new THREE.BoxGeometry(.7,.06,.7),doorM,t.add(new THREE.Vector3(0,.02,0)))}
+ // RCS, antenne, feux
+ T="Propulseurs de manœuvre";[.9,.1].forEach(x=>[-1,1].forEach(sd=>{const p=at(m,x,sd);p.x+=sd*.05;put(new THREE.BoxGeometry(.18,.18,.18),dark,p)}));
+ T="Antenne";const an=at(m,.2,"top");const a=mesh(new THREE.CylinderGeometry(.03,.03,H*.5,6),dark);a.position.copy(an).add(new THREE.Vector3(0,H*.25,0));g.add(a);
+ T="Feu de position (rouge à bâbord, vert à tribord)";const wi=m.plan.reduce((b,p)=>Math.abs(p[1])>Math.abs(b[1])?p:b);[-1,1].forEach(sd=>{const p=at(m,wi[0],sd);p.x=sd*m.W/2;put(new THREE.SphereGeometry(.09,8,6),lamp(sd<0?0xff3030:0x30ff60),p)});
+ {const c=sec(m,.001),yc=(c.yt+c.yb)/2,re=Math.min(H*.2,c.w*.45);[-1,1].forEach(sd=>engine(g,sd*c.w*.45,yc,-L/2-.02,re,0))}
+ T="Radiateurs, vers 1 200 °C (déployés en approche)";const pw=m.rad/2/L,rg=new THREE.Group(),pn=[];[-1,1].forEach(sd=>{const geo=new THREE.BoxGeometry(pw,.08,L);geo.translate(sd*pw/2,0,0);const p=mesh(geo,hot);p.position.set(sd*m.W*.45,0,0);rg.add(p);pn.push(p)});g.add(rg);
+ fold={pn,t:opt.jump?0:1};
+ return {g,rg,ext:m.b/2*1.15};}
+function big(m){const g=new THREE.Group(),r=m.D/2;T="Coque du tambour (plaques de blindage)";
+ const hull=mesh(new THREE.CylinderGeometry(r,r,m.L,m.seg,1,false),hullMat(Math.round(Math.PI*m.D/16),Math.max(1,Math.round(m.L/16)),m.seg<12));hull.rotation.x=Math.PI/2;g.add(hull);
+ if(m.id==="commerce"){T="Bouclier frontal (poussières et micrométéorites)";const sh=mesh(new THREE.CylinderGeometry(r*1.04,r*1.04,1.2,m.seg),dark);sh.rotation.x=Math.PI/2;sh.position.z=m.L/2;g.add(sh);T="Cerclage de structure";for(let k=1;k<4;k++){const t=mesh(new THREE.TorusGeometry(r*1.005,.35,6,m.seg),dark);t.position.z=-m.L/2+k*m.L/4;g.add(t)}}
+ if(m.id==="amiral"){T="Hangar (navettes et chasseurs)";for(let i=0;i<16;i++){const a=i/16*6.283,h=mesh(new THREE.BoxGeometry(14,3,30),dark);h.position.set(Math.cos(a)*r*.99,Math.sin(a)*r*.99,10);h.rotation.z=a+Math.PI/2;g.add(h)}}
+ // détails : port d'amarrage, portes de soute, colliers tournants, RCS, antenne
+ const dk=new THREE.Group();g.add(dk);const zf=m.L/2+(m.id==="commerce"?1.2:0);
+ {T="Port d'amarrage avant";const t=mesh(new THREE.TorusGeometry(r*.12,r*.025,8,32),dark);t.position.z=zf+.1;dk.add(t);const dd=mesh(new THREE.CylinderGeometry(r*.1,r*.1,.3,32),doorM);dd.rotation.x=Math.PI/2;dd.position.z=zf+.1;dk.add(dd);
+  T="Feux d'approche";for(let k=0;k<4;k++){const a=k/4*6.283+.785,l=mesh(new THREE.SphereGeometry(r*.012,8,6),lamp(0xfff2c0));l.position.set(Math.cos(a)*r*.17,Math.sin(a)*r*.17,zf+.2);dk.add(l)}}
+ const nd=m.id==="amiral"?0:m.id==="guerre"?8:6;
+ for(let k=0;k<nd;k++){T="Porte de soute";const a=(k+.5)/nd*6.283,d=mesh(new THREE.BoxGeometry(.3,r*.32,m.L*.22),doorM);d.position.set(Math.cos(a)*(r+.1),Math.sin(a)*(r+.1),m.L*.02);d.rotation.z=a;dk.add(d);
+  T="Jointure des deux battants";const sl=mesh(new THREE.BoxGeometry(.35,r*.02,m.L*.22),dark);sl.position.copy(d.position);sl.rotation.z=a;dk.add(sl);
+  T="Sas de sortie (scaphandre)";const al=mesh(new THREE.BoxGeometry(.3,r*.07,r*.07),dark);al.position.set(Math.cos(a)*(r+.1),Math.sin(a)*(r+.1),-m.L*.3);al.rotation.z=a;dk.add(al)}
+ T="Collier tournant (départ des câbles)";[m.L*.18,-m.L*.18].forEach(z=>{const c=mesh(new THREE.TorusGeometry(r*1.01,r*.03,8,m.seg>12?64:m.seg),dark);c.position.z=z;dk.add(c)});
+ T="Propulseurs de manœuvre";[m.L/2-.5,-m.L/2+.5].forEach(z=>{for(let k=0;k<4;k++){const a=k/4*6.283,q=mesh(new THREE.BoxGeometry(r*.05,r*.05,r*.05),dark);q.position.set(Math.cos(a)*r*1.02,Math.sin(a)*r*1.02,z);dk.add(q)}});
+ if(m.id==="guerre"){T="Tourelle";for(let k=0;k<4;k++){const a=k/4*6.283+.39,t=new THREE.Group();t.add(mesh(new THREE.SphereGeometry(r*.07,16,8,0,6.283,0,Math.PI/2),dark));const br=mesh(new THREE.CylinderGeometry(r*.012,r*.012,r*.18,8),dark);br.rotation.x=Math.PI/2;br.position.set(0,r*.04,r*.09);t.add(br);t.position.set(Math.cos(a)*r*.97,Math.sin(a)*r*.97,m.L*.32);t.rotation.z=a-Math.PI/2;dk.add(t)}}
+ if(m.id==="amiral"){T="Porte de hangar éclairée";for(let i=0;i<16;i++){const a=i/16*6.283,l=mesh(new THREE.BoxGeometry(.4,14.4,.6),winM);l.position.set(Math.cos(a)*(r*.99+1.6),Math.sin(a)*(r*.99+1.6),25.2);l.rotation.z=a;dk.add(l)}}
+ T="Épine télescopique (rentrée dans le tambour pour le saut)";const Lr=m.rad/2/m.fw,spL=Lr+m.L*.3,nSeg=Math.ceil(spL/(m.L*.85)),segL=spL/nSeg,segs=[];
+ for(let i=0;i<nSeg;i++){const rr=r*.08*(1-.05*i),sg=mesh(new THREE.CylinderGeometry(rr,rr,segL,14),i%2?dark:hullMat(2,Math.max(1,Math.round(segL/8))));sg.rotation.x=Math.PI/2;g.add(sg);segs.push(sg)}
+ T="Radiateurs en ailettes, vers 1 200 °C (déployés en approche)";const rg=new THREE.Group(),fins=[];[-1,1].forEach(s=>{const geo=new THREE.BoxGeometry(m.fw,.3,Lr);geo.translate(s*m.fw/2,0,-Lr/2);const p=mesh(geo,hot);p.position.set(s*r*.08,0,-m.L/2-m.L*.15);rg.add(p);fins.push(p)});g.add(rg);
+ [-1,1].forEach(sd=>engine(g,0,sd*r*.5,-m.L/2-.05,r*.2,sd*.262));
+ tail={segs,segL,L:m.L,fins,spL,t:opt.jump?0:1};
+ T="Antenne parabolique";{const dish=mesh(new THREE.SphereGeometry(r*.25,24,8,0,6.283,0,.7),doorM);dish.material=doorM;dish.rotation.x=Math.PI/2;dish.position.set(0,r*.35,-m.L/2-m.L*.08);g.add(dish);const mast=mesh(new THREE.CylinderGeometry(r*.015,r*.015,r*.3,6),dark);mast.position.set(0,r*.2,-m.L/2-m.L*.08);g.add(mast)}
+ const mg=[new THREE.Group(),new THREE.Group()];mg[0].position.z=m.L*.18;mg[1].position.z=-m.L*.18;const mods=[];
+ for(let i=0;i<m.mods;i++){const a=i/m.mods*6.283,gr=mg[i%2],b=new THREE.Group();T="Module habitable (1 g au bout du câble)";b.add(mesh(new THREE.BoxGeometry(m.ml,m.mw,m.mw),coral));T="Hublots du module";
+  for(let k=0;k<6;k++)[-1,1].forEach(sd=>{const w=mesh(new THREE.BoxGeometry(m.ml*.08,m.mw*.18,.1),winM);w.position.set(-m.ml*.4+k*m.ml*.16,-m.mw*.05,sd*(m.mw/2+.05));b.add(w)});
+  {T="Sas du module, côté câble";const d=mesh(new THREE.BoxGeometry(m.ml*.12,.1,m.mw*.35),doorM);d.position.set(0,m.mw/2+.05,0);b.add(d)}b.userData.a=a;gr.add(b);
+  const lg=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),ln=new THREE.Line(lg,cableM);gr.add(ln);mods.push({b,ln,a})}
+ g.add(mg[0],mg[1]);spinners=[[mg[0],1],[mg[1],-1]];
+ modState={mods,r0:r+m.mw/2,cur:opt.mods&&!opt.jump?R:r+m.mw/2,hr:r};
+ return {g,rg,ext:Math.max(R+m.ml,m.L/2+spL),close:Math.max(m.D,m.L)*1.1};}
+function station(){const g=new THREE.Group();T="Anneau habité (1 g, 3 ponts)";const prof=[[212,-10],[224,-10],[224,10],[212,10],[212,-10]].map(([x,y])=>new THREE.Vector2(x,y));
+ const ringG=new THREE.LatheGeometry(prof,96);ringG.rotateX(Math.PI/2);
+ const rings=[];[-50,50].forEach((z,k)=>{T="Anneau habité (1 g, 3 ponts)";const rgp=new THREE.Group();rgp.position.z=z;const ring=mesh(ringG,k?coral:hullMat(60,1));rgp.add(ring);
+  T="Baies vitrées";[-10.2,10.2].forEach(zz=>[216,220].forEach(rr=>{const w=mesh(new THREE.TorusGeometry(rr,.45,4,160),winM);w.position.z=zz;rgp.add(w)}));
+  T="Rayon (ascenseur vers le moyeu)";for(let i=0;i<4;i++){const a=i/4*6.283+.4,s=mesh(new THREE.CylinderGeometry(2.2,2.2,196,8),dark);s.position.set(Math.cos(a)*112,Math.sin(a)*112,0);s.rotation.z=a+Math.PI/2;rgp.add(s)}
+  T="Moyeu tournant";const hub=mesh(new THREE.CylinderGeometry(16,16,20,24),hullMat(8,2));hub.rotation.x=Math.PI/2;rgp.add(hub);g.add(rgp);rings.push([rgp,k?-1:1])});
+ T="Épine fixe (ne tourne pas)";const sp=mesh(new THREE.CylinderGeometry(8,8,260,20),hullMat(4,40));sp.rotation.x=Math.PI/2;g.add(sp);
+ T="Quai pour petits vaisseaux";for(let i=0;i<4;i++){const d=mesh(new THREE.BoxGeometry(6,6,24),dark),a=i/4*6.283;d.position.set(Math.cos(a)*11,Math.sin(a)*11,118);g.add(d)}
+ T="Feux du quai";for(let k=0;k<6;k++){const a=k/6*6.283,l=mesh(new THREE.SphereGeometry(1,8,6),lamp(0xfff2c0));l.position.set(Math.cos(a)*13,Math.sin(a)*13,138.5);g.add(l)}
+ T="Quai d'amarrage axial";const dock=mesh(new THREE.CylinderGeometry(12,12,8,6),dark);dock.rotation.x=Math.PI/2;dock.position.z=134;g.add(dock);
+ spinners=rings;modState=null;return {g,rg:null,ext:240};}
+function build(i){if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+ cur=M[i];T="";tail=null;fold=null;const r=cur.st?station():cur.plan?(spinners=[],modState=null,small(cur)):big(cur);root=r.g;T="";
+ if(!cur.st){const bs=new THREE.SphereGeometry(cur.b/2,48,24);const bub=new THREE.Group();bub.add(mesh(bs,glass),mesh(bs,wire));bub.name="bubble";root.add(bub);bub.visible=opt.bubble}
+ root.userData.rg=r.rg;if(r.rg)r.rg.visible=opt.rad;scene.add(root);
+ root.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.name!=="bubble"){o.castShadow=true;o.receiveShadow=true}});
+ {const e=cur.st?260:cur.D?Math.max(cur.D,cur.L)*1.3:cur.b*.8,sc=sun.shadow.camera;sun.position.copy(SUN).multiplyScalar(e*2);sc.left=sc.bottom=-e;sc.right=sc.top=e;sc.near=e*.1;sc.far=e*4;sc.updateProjectionMatrix();sun.shadow.normalBias=e*.002}
+ const frame=e=>{const d=e*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update()};root.userData.frame=frame;root.userData.ext=r.ext;root.userData.close=r.close;
+ const d=r.ext*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update();
+ [...pick.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+ const dims=cur.st?"Rayon 224 m, profondeur 20 m, hauteur 12 m (3 ponts)":cur.D?`${cur.D} m de diamètre × ${cur.L} m`:`${String(cur.L).replace(".",",")} × ${String(cur.W).replace(".",",")} × ${cur.H} m`;
+ const rad=cur.rad?(cur.rad>=10000?(cur.rad/10000).toLocaleString("fr-FR")+" ha":cur.rad.toLocaleString("fr-FR")+" m²"):"";
+ panel.innerHTML=`<h2>${cur.n}</h2><p>${cur.txt}</p><dl><dt>Dimensions</dt><dd>${dims}</dd>${cur.st?"<dt>Gravité</dt><dd>1 g à 2 tr/min ; 5 000 habitants (2 500 par anneau) + ~500 de passage</dd>":`<dt>Bulle</dt><dd>${cur.b} m</dd><dt>Masse</dt><dd>${cur.mass}</dd><dt>Équipage</dt><dd>${cur.crew}</dd><dt>Radiateurs</dt><dd>environ ${rad}</dd>`}</dl>${cur.D?`<div class="tog" style="margin-bottom:6px"><button type="button" id="b-close" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Gros plan sur la coque</button><button type="button" id="b-all" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Vue d'ensemble</button></div>`:""}<div class="tog"><label><input type="checkbox" id="t-labels" ${opt.labels?"checked":""}>Étiquettes</label>${cur.st?"":`<label><input type="checkbox" id="t-bubble" ${opt.bubble?"checked":""}>Bulle</label><label><input type="checkbox" id="t-rad" ${opt.rad?"checked":""}>Radiateurs</label>`}${cur.mods?`<label><input type="checkbox" id="t-mods" ${opt.mods?"checked":""}>Modules déroulés</label>`:""}${cur.st?"":`<label><input type="checkbox" id="t-jump" ${opt.jump?"checked":""}>Configuration de saut</label>`}${cur.mods||cur.st?`<label><input type="checkbox" id="t-spin" ${opt.spin?"checked":""}>Rotation réelle (2 tr/min)</label>`:""}</div>`;
+ const bc=panel.querySelector("#b-close"),ba=panel.querySelector("#b-all");if(bc){bc.onclick=()=>root.userData.frame(root.userData.close);ba.onclick=()=>root.userData.frame(root.userData.ext)}
+ panel.querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{const k=el.id.slice(2);opt[k]=el.checked;
+  if(k==="bubble"){const b=root.getObjectByName("bubble");if(b)b.visible=el.checked}
+  if(k==="rad"&&root.userData.rg)root.userData.rg.visible=el.checked;
+  if(k==="labels")makeLabels();
+  if(k==="jump"&&el.checked&&!opt.bubble){opt.bubble=true;const b=root.getObjectByName("bubble");if(b)b.visible=true;const c=panel.querySelector("#t-bubble");if(c)c.checked=true}}));
+ makeLabels();}
+pick.addEventListener("click",e=>{const b=e.target.closest("button");if(b)build(+b.dataset.i)});
+pick.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=M.indexOf(cur),j=(i+(e.key==="ArrowRight"?1:M.length-1))%M.length;build(j);pick.children[j].focus()});
+const tip=document.getElementById("tip"),labBox=document.getElementById("labels"),ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let labs=[];
+function visibleChain(o){for(;o;o=o.parent){if(!o.visible||o.name==="bubble")return false}return true}
+function pickAt(x,y){const b=ren.domElement.getBoundingClientRect();ptr.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
+ for(const h of ray.intersectObject(root,true)){if(h.object.isMesh&&h.object.userData.label&&visibleChain(h.object))return h.object.userData.label;if(h.object.isMesh&&visibleChain(h.object)&&h.object.parent.name!=="bubble")return null}return null}
+function showTip(x,y){const l=pickAt(x,y),b=stage.getBoundingClientRect();if(!l){tip.style.display="none";ren.domElement.style.cursor="";return}tip.textContent=l;tip.style.display="block";tip.style.left=(x-b.left)+"px";tip.style.top=(y-b.top)+"px";ren.domElement.style.cursor="help"}
+let down=null;
+ren.domElement.addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!e.buttons)showTip(e.clientX,e.clientY);else tip.style.display="none"});
+ren.domElement.addEventListener("pointerleave",()=>{tip.style.display="none"});
+ren.domElement.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY]});
+ren.domElement.addEventListener("pointerup",e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6&&e.pointerType!=="mouse")showTip(e.clientX,e.clientY);down=null});
+function makeLabels(){labBox.innerHTML="";labs=[];if(!opt.labels||!root)return;const seen=new Map();
+ root.traverse(o=>{const l=o.userData.label;if(o.isMesh&&l&&!seen.has(l))seen.set(l,o)});
+ seen.forEach((o,l)=>{const d=document.createElement("div");d.textContent=l.replace(/ \(.*\)$/,"");labBox.appendChild(d);labs.push({o,d})})}
+const tmpV=new THREE.Vector3(),tmpB=new THREE.Box3();
+function placeLabels(){if(!labs.length)return;const w=stage.clientWidth,h=stage.clientHeight;
+ for(const {o,d} of labs){if(!visibleChain(o)){d.style.display="none";continue}tmpB.setFromObject(o).getCenter(tmpV);tmpV.project(cam);
+  if(tmpV.z>1||Math.abs(tmpV.x)>1.05||Math.abs(tmpV.y)>1.05){d.style.display="none";d._on=0;continue}d.style.display="";d._on=1;d._x=(tmpV.x+1)/2*w;d._y=(1-tmpV.y)/2*h;if(!d._w)d._w=d.offsetWidth+8}
+ const on=labs.map(l=>l.d).filter(d=>d._on).sort((a,b)=>a._y-b._y),placed=[];
+ for(const d of on){let y=d._y;for(let k=0;k<30;k++){const hit=placed.find(p=>Math.abs(p.y-y)<19&&d._x<p.x+p.w&&p.x<d._x+d._w);if(!hit)break;y=hit.y+19}
+  placed.push({x:d._x,y,w:d._w});d.style.left=d._x+"px";d.style.top=y+"px"}}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+const ro=new ResizeObserver(size);ro.observe(stage);
+const clock=new THREE.Clock(),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(){const dt=Math.min(.05,clock.getDelta());
+ if(opt.spin&&!still&&!(opt.jump&&!cur.st))spinners.forEach(([g,s])=>g.rotation.z+=s*W2*dt);
+ if(modState){const tgt=opt.mods&&!opt.jump?R:modState.r0;modState.cur+=(tgt-modState.cur)*Math.min(1,dt*1.5);
+  for(const o of modState.mods){const x=Math.cos(o.a)*modState.cur,y=Math.sin(o.a)*modState.cur;o.b.position.set(x,y,0);o.b.rotation.z=o.a+Math.PI/2;
+   const p=o.ln.geometry.attributes.position;p.setXYZ(0,Math.cos(o.a)*modState.hr,Math.sin(o.a)*modState.hr,0);p.setXYZ(1,x,y,0);p.needsUpdate=true}}
+ glass.uniforms.t.value+=dt;sky.position.copy(cam.position);sky.scale.setScalar(cam.far/1000*.9); const k=Math.min(1,dt*.8),cl=v=>Math.max(.001,Math.min(1,v));
+ if(tail){tail.t+=((opt.jump?0:1)-tail.t)*k;const t=tail.t,L=tail.L;tail.segs.forEach((sg,i)=>{sg.position.z=-L/2+tail.segL/2-t*tail.segL*(i+1)});
+  const f=cl((t-.75)/.25);tail.fins.forEach(p=>{p.scale.set(f,1,f);p.visible=f>.01})}
+ if(fold){fold.t+=((opt.jump?0:1)-fold.t)*k;const f=cl(fold.t);fold.pn.forEach(p=>{p.scale.x=f;p.visible=f>.01})}
+ ctl.update();placeLabels();ren.render(scene,cam);requestAnimationFrame(tick)}
+build(3);size();tick();
+}
+}
+</script>
+</body>
+</html>
