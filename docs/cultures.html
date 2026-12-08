@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Cultures, langues et biologie des colonies · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
-<body class=""><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu">☰</button>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14"><title>Cultures, langues et biologie des colonies · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
+<body class=""><header class="topbar"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu" aria-controls="side">☰</button><a class="tb-title" href="/">✦ Univers 3737</a><span class="tb-page">Cultures, langues et biologie des colonies</span></header>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
 <nav class="side" id="side"><a class="brand" href="/">✦ Univers 3737</a>
 <div class="grp">Cartes</div>
 <a class="" href="/carte-terre.html">La Terre en 3737</a>
@@ -785,4 +786,8 @@
 <h3 id="la-terre-vue-depuis-3737">La Terre vue depuis 3737</h3>
 <p>La Terre parle encore les grandes langues de 2026, mais transformées par 17 siècles : un Européen de 3737 ne lit plus un journal de 2026 sans aide. Pour les colons, la Terre est le monde de référence, riche, bureaucratique, lointain pour les Kepler. Les Terriens passent pour des <em>legkiy</em>, des « légers », aux yeux des mondes lourds.</p>
 </article></div><script>(function(){var a=document.querySelector('article'),t=document.getElementById('toc');if(!a||!t)return;var hs=a.querySelectorAll('h2');if(hs.length<3){t.remove();return}
-var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
+var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')});
+document.querySelectorAll('article table').forEach(t=>{var h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length<3)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+</script></body></html>

@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Planches des vaisseaux · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
-<body class="full"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu">☰</button>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14"><title>Planches des vaisseaux · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
+<body class="full"><header class="topbar"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu" aria-controls="side">☰</button><a class="tb-title" href="/">✦ Univers 3737</a><span class="tb-page">Planches des vaisseaux</span><a class="tb-full" href="/pages/vaisseaux-illustrations/index.html" target="_blank" aria-label="Plein écran">⤢</a></header>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
 <nav class="side" id="side"><a class="brand" href="/">✦ Univers 3737</a>
 <div class="grp">Cartes</div>
 <a class="" href="/carte-terre.html">La Terre en 3737</a>
@@ -20,4 +21,8 @@
 <a class="" href="/docs/cultures.html">Cultures et langues</a>
 <a class="" href="/docs/droit.html">Droit et géopolitique</a>
 <a class="" href="/docs/choix.html">Les 80 choix</a>
-</nav><main><iframe class="app" src="/pages/vaisseaux-illustrations/index.html" title="Planches des vaisseaux" allowfullscreen></iframe><a class="newtab" href="/pages/vaisseaux-illustrations/index.html" target="_blank">Plein écran ↗</a></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
+</nav><main><iframe class="app" src="/pages/vaisseaux-illustrations/index.html" title="Planches des vaisseaux" allowfullscreen></iframe><a class="newtab" href="/pages/vaisseaux-illustrations/index.html" target="_blank">Plein écran ↗</a></main><script>
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')});
+document.querySelectorAll('article table').forEach(t=>{var h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length<3)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+</script></body></html>

@@ -37,10 +37,15 @@ def nav(active):
             out.append('<a class="%s" href="%s">%s</a>'%("on" if s==active else "",href,html.escape(lab)))
     out.append('</nav>'); return "\n".join(out)
 def page(title, active, body, extra_head="", full=False):
-    return f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)} · Univers 3737</title><link rel="stylesheet" href="/style.css">{extra_head}</head>
-<body class="{'full' if full else ''}"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu">☰</button>
-{nav(active)}<main>{body}</main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>'''
+    return f'''<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14"><title>{html.escape(title)} · Univers 3737</title><link rel="stylesheet" href="/style.css">{extra_head}</head>
+<body class="{'full' if full else ''}"><header class="topbar"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu" aria-controls="side">☰</button><a class="tb-title" href="/">✦ Univers 3737</a><span class="tb-page">{html.escape(title) if active!='home' else ''}</span>{('<a class="tb-full" href="'+full+'" target="_blank" aria-label="Plein écran">⤢</a>') if isinstance(full,str) else ''}</header>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
+{nav(active)}<main>{body}</main><script>
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+document.addEventListener('keydown',e=>{{if(e.key==='Escape')document.body.classList.remove('open')}});
+document.querySelectorAll('article table').forEach(t=>{{var h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length<3)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))}});
+</script></body></html>'''
 TOC_JS='''<script>(function(){var a=document.querySelector('article'),t=document.getElementById('toc');if(!a||!t)return;var hs=a.querySelectorAll('h2');if(hs.length<3){t.remove();return}
 var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script>'''
 def clean_html(s):
@@ -89,7 +94,7 @@ for s,t,src,g in PAGES:
     open(d+"/index.html","w",encoding="utf-8").write(h)
     if src=="carte-3737": shutil.copy(os.path.join(PF,src,"data.json"), d+"/data.json")
     body=f'<iframe class="app" src="/pages/{src}/index.html" title="{html.escape(t)}" allowfullscreen></iframe><a class="newtab" href="/pages/{src}/index.html" target="_blank">Plein écran ↗</a>'
-    open(APP+"/%s.html"%s,"w",encoding="utf-8").write(page(t,s,body,full=True))
+    open(APP+"/%s.html"%s,"w",encoding="utf-8").write(page(t,s,body,full="/pages/%s/index.html"%src))
 # home
 cards=[]
 def card(href,title,txt,tag): return f'<a class="card" href="{href}"><span class="tag">{tag}</span><h3>{html.escape(title)}</h3><p>{txt}</p></a>'

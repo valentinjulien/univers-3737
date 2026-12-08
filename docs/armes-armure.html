@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Armes et armure · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
-<body class=""><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu">☰</button>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14"><title>Armes et armure · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
+<body class=""><header class="topbar"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu" aria-controls="side">☰</button><a class="tb-title" href="/">✦ Univers 3737</a><span class="tb-page">Armes et armure</span></header>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
 <nav class="side" id="side"><a class="brand" href="/">✦ Univers 3737</a>
 <div class="grp">Cartes</div>
 <a class="" href="/carte-terre.html">La Terre en 3737</a>
@@ -206,4 +207,8 @@
 <h2 id="sources">Sources</h2>
 <ul><li><p><a href="https://breakingdefense.com/2025/12/israels-new-laser-system-goes-active">Iron Beam mis en service le 29 décembre 2025, portée ~10 km (Breaking Defense)</a></p></li><li><p><a href="https://www.tomshardware.com/tech-industry/100kw-iron-beam-laser-becomes-worlds-first-drone-defense-zapper-to-be-operationally-deployed-it-can-also-shoot-down-rockets-mortars-and-other-aerial-threats">Iron Beam, laser de 100 kW (Tom&#39;s Hardware)</a></p></li><li><p><a href="https://www.militarytimes.com/naval/2021/07/01/us-navy-ditches-futuristic-railgun-eyes-hypersonic-missiles">Abandon du canon électrique de l&#39;US Navy en 2021, usure du canon après 12 à 24 tirs (Military Times)</a></p></li><li><p><a href="https://en.wikipedia.org/wiki/Kinetic_bombardment">Bombardement cinétique, étude Hypervelocity Rod Bundles (Wikipedia)</a></p></li><li><p><a href="https://asil.org/ilib/united-states-and-russia-block-mandate-for-autonomous-weapons-treaty-negotiations/">Blocage du mandat de négociation sur les armes autonomes, 21 novembre 2026 (ASIL)</a></p></li><li><p>McMonigal, Lewis et O&#39;Byrne, « Alcubierre warp drive: On the matter of matter », Physical Review D 85, 064024 (2012), cité de mémoire.</p></li><li><p>Protocole IV de la Convention sur certaines armes classiques (1995), Convention sur les armes biologiques (1972), programme DARPA EXACTO, charte de la VOC (1602), bataille de La Nouvelle-Orléans (1815) : cités de mémoire.</p></li><li><p>Dossiers de l&#39;univers : armure Égide, vaisseaux, robots et IA, droit et géopolitique, médecine, Choix à faire.</p></li></ul>
 </article></div><script>(function(){var a=document.querySelector('article'),t=document.getElementById('toc');if(!a||!t)return;var hs=a.querySelectorAll('h2');if(hs.length<3){t.remove();return}
-var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
+var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')});
+document.querySelectorAll('article table').forEach(t=>{var h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length<3)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+</script></body></html>

@@ -1,6 +1,7 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Théories SF réalistes · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
-<body class=""><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu">☰</button>
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14"><title>Théories SF réalistes · Univers 3737</title><link rel="stylesheet" href="/style.css"></head>
+<body class=""><header class="topbar"><button class="burger" onclick="document.body.classList.toggle('open')" aria-label="Menu" aria-controls="side">☰</button><a class="tb-title" href="/">✦ Univers 3737</a><span class="tb-page">Théories SF réalistes</span></header>
+<div class="scrim" onclick="document.body.classList.remove('open')"></div>
 <nav class="side" id="side"><a class="brand" href="/">✦ Univers 3737</a>
 <div class="grp">Cartes</div>
 <a class="" href="/carte-terre.html">La Terre en 3737</a>
@@ -122,4 +123,8 @@
 <p>Valentin a validé toutes les recommandations ; les marques [CHOIX] de ce doc désignent désormais des décisions (<a href="/docs/choix.html">Choix à faire</a>).</p>
 <ul><li><p>Aucune espèce intelligente non humaine dans l&#39;univers.</p></li><li><p>Le MG est le seul « miracle » ; les autres théories restent des rumeurs ou un arrière-plan.</p></li><li><p>La matière noire explique pourquoi le MG reste galactique.</p></li><li><p>Pas d&#39;ascenseur sur PE02 : seulement trois ascenseurs de prestige sur des capitales.</p></li><li><p>Une dizaine de cycles de cryogénie au plus dans une vie.</p></li><li><p>Les rescapés de PI01 portent une copie d&#39;esprit illégale (le téléchargement d&#39;esprit est possible mais interdit).</p></li><li><p>Règle anti-paradoxe : tous les sauts MG vont vers le futur dans le référentiel de la galaxie.</p></li></ul>
 </article></div><script>(function(){var a=document.querySelector('article'),t=document.getElementById('toc');if(!a||!t)return;var hs=a.querySelectorAll('h2');if(hs.length<3){t.remove();return}
-var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));</script></body></html>
+var h='<div class="toch">Sommaire</div>';hs.forEach(function(x,i){if(!x.id)x.id='s'+i;h+='<a href="#'+x.id+'">'+x.textContent+'</a>'});t.innerHTML=h})();</script></main><script>
+document.querySelectorAll('.side a').forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('open')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('open')});
+document.querySelectorAll('article table').forEach(t=>{var h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length<3)return;t.classList.add('stack');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))});
+</script></body></html>
