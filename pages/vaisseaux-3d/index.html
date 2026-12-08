@@ -17,6 +17,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow:hidden}
 #app{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) min(380px,34vw);min-height:0}
 header{padding:12px max(16px,3vw) 10px;border-bottom:1px solid var(--line);background:rgba(5,8,15,.85);z-index:2}
 h1{font:700 clamp(24px,3vw,34px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .pick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
@@ -25,7 +26,7 @@ h1{font:700 clamp(24px,3vw,34px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8
 .pick button:focus-visible,.tog input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 #stage{position:relative}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.panel{position:absolute;left:max(16px,3vw);bottom:16px;width:min(360px,calc(100% - 32px));background:rgba(8,13,24,.86);border:1px solid var(--line);padding:14px 16px;backdrop-filter:blur(6px)}
+.panel{overflow:auto;background:rgba(8,13,24,.92);border-left:1px solid var(--line);padding:14px 16px}
 .panel h2{font:700 26px/1.05 "Barlow Condensed";margin:0}
 .panel p{color:var(--soft);font-size:14px;margin:6px 0 10px}
 dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;margin:0 0 10px;font-size:14px}
@@ -39,7 +40,8 @@ dt{color:var(--soft)}dd{margin:0}
 #labels div{position:absolute;font-size:12.5px;line-height:1.2;color:var(--ink);background:rgba(8,13,24,.78);border-left:2px solid var(--coral);padding:2px 6px;white-space:nowrap;transform:translate(6px,-50%)}
 #labels div::before{content:"";position:absolute;left:-7px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:var(--coral)}
 #load{position:absolute;inset:0;display:grid;place-items:center;color:var(--soft)}
-@media(max-width:600px){.panel{bottom:8px;padding:10px 12px}.panel p{display:none}dl{font-size:13px}.hint{display:none}}
+@media(max-width:800px){.body{grid-template-columns:1fr;grid-template-rows:minmax(240px,1fr) auto}.panel{border-left:0;border-top:1px solid var(--line);max-height:42vh;padding:10px 14px}}
+@media(max-width:600px){.panel p{display:none}dl{font-size:13px}.hint{display:none}}
 </style>
 </head>
 <body>
@@ -48,10 +50,12 @@ dt{color:var(--soft)}dd{margin:0}
 <h1>Vaisseaux et station, en 3D</h1>
 <div class="pick" id="pick" role="group" aria-label="Choisir un modèle"></div>
 </header>
+<div class="body">
 <div id="stage">
 <div id="load">Chargement du moteur 3D…</div>
 <div class="hint">Glisser pour tourner · molette ou pincer pour zoomer<br>Survoler ou toucher une pièce pour son nom</div>
 <div id="labels"></div><div class="tip" id="tip"></div>
+</div>
 <div class="panel" id="panel"></div>
 </div>
 </div>
@@ -283,6 +287,8 @@ function tick(){const dt=Math.min(.05,clock.getDelta());
 build(3);size();tick();
 }
 }
+
+try{new ResizeObserver(()=>{try{size()}catch(e){}}).observe(stage)}catch(e){}
 </script>
 </body>
 </html>
