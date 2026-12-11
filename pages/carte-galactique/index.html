@@ -114,10 +114,10 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 <p style="max-width:80ch;margin:0 0 12px">À un million de c, la physique ne trace aucune route : un vaisseau peut aller tout droit vers n'importe quelle étoile. Les routes naissent ailleurs, comme les routes maritimes de l'époque coloniale :</p>
 <ul class="notes" style="max-width:80ch;margin-bottom:16px">
 <li><b>Les balises</b> : on ne sort de distorsion en sécurité que vers un système qui en possède une. Le réseau des balises dessine les routes, et qui tient une balise tient un système.</li>
-<li><b>Les relais</b> : une bulle ne dépasse pas 114 al (une heure), puis le moteur se repose 24 heures. Sur les longues routes, on fait ce repos à un relais plutôt que dans le vide, et on y refait le point. Les relais servent aussi de dépôts d'antimatière (0,5 % de charge par bulle), de postes de relève et de bureaux de poste. On les place dans des systèmes sans planète utile, comme Véga ou ζ Réticule.</li>
+<li><b>Les relais</b> : une bulle ne dépasse pas 114 al (une heure), puis le moteur se repose 24 heures par heure de bulle. Sur les longues routes, on fait ce repos à un relais plutôt que dans le vide, et on y refait le point. Les relais servent aussi de dépôts d'antimatière (0,5 % de charge par bulle), de postes de relève et de bureaux de poste. On les place dans des systèmes sans planète utile, comme Véga ou ζ Réticule.</li>
 <li><b>Le contrôle</b> : chaque sortie émet une signature d'ondes gravitationnelles. Le Bureau des sauts enregistre tout vaisseau qui suit une route officielle. La contrebande sort loin des stations d'écoute, ou renonce au MG.</li>
 <li><b>Les stations orbitales</b> : chaque monde colonisé a la sienne, où les vaisseaux restent en orbite. Les grands vaisseaux ne se posent pas : on sort de distorsion à 0,1 UA, on rejoint la station en environ 6 jours au moteur à fusion, puis la navette descend. Les capitales (Teegarden b, Kepler-442b, Kepler-452b) ont de grandes stations, les confins de simples postes avancés.</li>
-<li><b>Les temps</b> sont calculés porte à porte, étape par étape : bulles d'une heure au plus (114 al), 24 heures de repos du moteur entre deux bulles (y compris à un relais), environ 6 jours d'approche au moteur à fusion à chaque bout et deux fois 6 jours par escale planétaire. Jusqu'à 114 al, ce sont les approches qui font le voyage ; au-delà, les repos s'ajoutent, un jour par tranche de 114 al.</li>
+<li><b>Les temps</b> sont calculés porte à porte, étape par étape : bulles d'une heure au plus (114 al), un repos du moteur de 24 heures par heure de bulle entre deux bulles (y compris à un relais), environ 6 jours d'approche au moteur à fusion à chaque bout et deux fois 6 jours par escale planétaire. Jusqu'à 114 al, ce sont les approches qui font le voyage ; au-delà, les repos s'ajoutent, un jour par tranche de 114 al.</li>
 <li><b>La cryo</b> : entre le Centre (PC) et la zone extérieure (PE), équipages et passagers dorment en cryo pendant tout le trajet, car les bulles s'y cumulent et le trajet dure de 12,5 jours à 4 semaines. Chaque traversée coûte un cycle sur la dizaine qu'un corps supporte : on part vers les Confins, on en revient rarement.</li>
 </ul>
 <div class="scroll"><table class="stack" id="rtab"><thead><tr><th>Route</th><th>Type</th><th>Itinéraire</th><th style="text-align:right">Distance</th><th style="text-align:right">Trajet</th><th>Fréquence</th></tr></thead><tbody></tbody></table></div>
@@ -126,7 +126,7 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 
 <section class="band wrap">
 <h2>Temps de trajet depuis la Terre</h2>
-<p class="small" style="max-width:80ch;margin:0 0 12px">En bulle : distance ÷ 1 000 000 c, décidé par Valentin le 11 décembre. Porte à porte : des bulles d'une heure au plus (114 al) et 24 heures de repos du moteur entre deux bulles (décidé par Valentin le 11 décembre), puis environ 6 jours d'approche au moteur à fusion à chaque bout depuis la zone de sortie, à 0,1 UA du monde visé, à 0,02 g (une approche plus rapide dégagerait trop de chaleur), comme dans le dossier des vaisseaux. Il faut ajouter deux semaines de recharge pour un départ à froid. Message radio : le délai lumière, sans vaisseau. Cliquer sur une ligne ouvre sa fiche.</p>
+<p class="small" style="max-width:80ch;margin:0 0 12px">En bulle : distance ÷ 1 000 000 c, décidé par Valentin le 11 décembre. Porte à porte : des bulles d'une heure au plus (114 al) et un repos du moteur de 24 heures par heure de bulle après chacune (décidé par Valentin le 11 décembre ; celui de la dernière se fait pendant l'approche), puis environ 6 jours d'approche au moteur à fusion à chaque bout depuis la zone de sortie, à 0,1 UA du monde visé, à 0,02 g (une approche plus rapide dégagerait trop de chaleur), comme dans le dossier des vaisseaux. Il faut ajouter deux semaines de recharge pour un départ à froid. Message radio : le délai lumière, sans vaisseau. Cliquer sur une ligne ouvre sa fiche.</p>
 <div class="scroll"><table class="stack" id="tab"><thead><tr><th>Code</th><th>Monde</th><th>Zone</th><th style="text-align:right">Distance</th><th style="text-align:right">En bulle</th><th style="text-align:right">Porte à porte</th><th style="text-align:right">Bonds</th><th style="text-align:right">Message radio</th><th>Courrier [CHOIX]</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -218,7 +218,7 @@ const nf=(x,d=1)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFract
 function dur(days){if(days*1440<90)return nf(Math.max(1,days*1440),0)+' min';if(days<1.5)return nf(days*24,0)+' h';if(days<60)return nf(days,days<10?1:0)+' jours';const m=days/30.44;if(m<24)return nf(m,m<10?1:0)+' mois';return nf(days/365.25,1)+' ans'}
 const HOP=1e6/(365.25*24); // al par bond d'une heure au plus (114 al), puis 24 h de repos du moteur
 const APP=6.3; // jours d'approche au moteur à fusion, 0,1 UA à 0,02 g
-const warpD=d=>d/1e6*365.25, hops=d=>Math.max(1,Math.ceil(d/HOP-1e-9)), legT=d=>warpD(d)+(hops(d)-1); // jours : bulles + repos de 24 h
+const warpD=d=>d/1e6*365.25, hops=d=>Math.max(1,Math.ceil(d/HOP-1e-9)), legT=d=>warpD(d)+(hops(d)-1); // jours : bulles + repos (24 h par heure de bulle ; celui de la dernière bulle se fait pendant l'approche)
 const warp=w=>warpD(w.d), jumps=w=>hops(w.d), door=w=>legT(w.d)+2*APP;
 const mail=w=>w.d<=60?'plusieurs départs par semaine':w.d<=150?'1 départ par semaine':'1 convoi par mois';
 const REL=[['vega','Véga','Relais de Véga, étoile blanche (A0) de la Lyre',279.2346,38.7837,25.04],['zret','ζ Réticule','Relais de la Dorade, étoiles doubles semblables au Soleil',49.44,-62.575,39.3]].map(a=>({k:a[0],name:a[1],star:a[2],ra:a[3],dec:a[4],d:a[5],rel:1}));
@@ -243,7 +243,7 @@ for(const r of RT){r.legs=[];r.D=0;r.T=0;r.H=0;
  for(let i=0;i<r.st.length-1;i++){const a=node(r.st[i]),b=node(r.st[i+1]),d=dist(a,b);let t;
   if(r.t==='i')t=d/0.25*365.25;else if(r.t==='e')t=1470*365.25;else{t=legT(d);r.H+=hops(d)}
   r.legs.push({a,b,d,t});r.D+=d;r.T+=t;
-  if(i<r.st.length-2)r.T+=node(r.st[i+1]).rel?1:2*APP;}
+  if(i<r.st.length-2)r.T+=node(r.st[i+1]).rel?(d/HOP-(hops(d)-1)):2*APP;}
  if(r.t!=='i'&&r.t!=='e')r.T+=2*APP;r.T+=r.extra;}
 const fmtRA=r=>{const h=r/15,hh=Math.floor(h),mm=Math.floor((h-hh)*60);return hh+' h '+String(mm).padStart(2,'0')+' min'};
 const fmtDec=d=>(d<0?'−':'+')+nf(Math.abs(d),1)+'°';
