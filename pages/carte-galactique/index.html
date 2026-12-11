@@ -63,7 +63,7 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 <body>
 <header class="band wrap">
 <h1>Les mondes à coloniser : tous tiennent dans 2 % de la Galaxie</h1>
-<p class="lede">Quatorze mondes réels et quatre mondes du roman, à leurs vraies positions, reliés par dix routes spatiales. Le plus lointain, Kepler-452b, est à 1 800 années-lumière : à un million de fois la vitesse de la lumière, il faut 16 bulles d'une heure, chacune suivie de 24 heures de repos du moteur, et le voyage porte à porte prend environ 4 semaines. Jusqu'à 114 années-lumière, une seule bulle suffit : environ 12,5 jours, presque tout en approche au moteur à fusion. La Voie lactée, elle, mesure 100 000 années-lumière : le centre est à 8 mois, le bord opposé à plus de deux ans. L'empire de 3737 n'occupe qu'une bulle autour du Soleil, dans le bras d'Orion.</p>
+<p class="lede">Vingt-huit mondes réels confirmés et quatre mondes du roman, à leurs vraies positions, reliés par dix routes spatiales. Le plus lointain, Kepler-452b, est à 1 800 années-lumière : à un million de fois la vitesse de la lumière, il faut 16 bulles d'une heure, chacune suivie de 24 heures de repos du moteur, et le voyage porte à porte prend environ 4 semaines. Jusqu'à 114 années-lumière, une seule bulle suffit : environ 12,5 jours, presque tout en approche au moteur à fusion. La Voie lactée, elle, mesure 100 000 années-lumière : le centre est à 8 mois, le bord opposé à plus de deux ans. L'empire de 3737 n'occupe qu'une bulle autour du Soleil, dans le bras d'Orion.</p>
 <div class="bar">
  <div class="seg" role="group" aria-label="Vue">
   <button id="vN" aria-pressed="true">Voisinage solaire (3D)</button>
@@ -139,6 +139,7 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 <li><span class="ch">PE01 et PE02 au-delà de TOI-700</span>, vers 108 al dans la constellation de la Dorade, autour de la même étoile : el Fogón (catalogue CM01 : Dorade-109), une naine orange K3 calme et vieille. Talpampa orbite à environ 0,55 UA, Antapacha à environ 0,35 UA. Le trajet de Lucan entre les deux prend environ trois semaines au MI.</li>
 <li><span class="ch">Siège du gouverneur général de CM01 sur LHS 1140 b</span> (PI06). Le dossier de droit le place dans une capitale de la zone intermédiaire. LHS 1140 est la dernière escale avant la zone extérieure, sur la route de TOI-700, PE01 et PE02.</li>
 <li><span class="ch">La Carrera passe par P0</span> : Terre, Tau Ceti, LHS 1140. Tau Ceti est presque dans l'axe de LHS 1140, ce qui explique la richesse passée de P0, ancienne vice-royauté. Les relais postaux n'existent que sur la Carrera ; les autres relais de la carte sont de simples escales.</li>
+<li><span class="ch">Quatorze mondes confirmés ajoutés le 11 déc. 2026</span> (codes PC04-07, PI07-11, PE09-13 proposés) : onze à l'habitabilité solide, plus GJ 1061 c et Gliese 12 b, trop chaudes, gardées comme chantiers de terraformation. Détails, sources et chantiers dans les <a target="_top" href="/docs/fiches.html">fiches planétaires</a>. <b>Mars</b> (S04), terraformée en 3737, est dans le système solaire : on y va sans bulle, en 15 à 32 jours.</li>
 <li><span class="ch">K2-18 b, source du carburant</span> de CM01, et Ross 128 b comme entrepôt. Les deux étoiles sont dans la même direction du ciel.</li>
 </ol>
 </div>
@@ -174,9 +175,23 @@ const W=[
 ['pe01','PE01','Talpampa','el Fogón (Dorade-109), naine orange K3, partagée avec Antapacha',95.0,-60.0,108.0,'à choisir','Surnom : el Confín. Nom tiré du mongol tal (steppe) et du quechua pampa (plaine). Fondée par la Compañía de las Estancias del Confín (bloc Plata). Monde pauvre de ranchs et d\'élevage, territoire à charte de CM01 : un facteur de la compagnie face au conseil des éleveurs. Humanoïdes lupins (HG01). Même système qu\'Antapacha, à quelques semaines de MI.',1],
 ['pe02','PE02','Antapacha','el Fogón (Dorade-109), naine orange K3, partagée avec Talpampa',95.0,-60.0,108.0,'à choisir','Surnom : el Socavón. Nom tiré du quechua anta (cuivre) et pacha (terre). Fondée par la Compañía Minera del Sol (bloc Tawantinsuyu). Monde de ressources primaires avec une station marchande en orbite (SSC01). Lucan doit y livrer ses batteries. Même système que Talpampa.',1,1],
 ['pe05','PE05','K2-18 b','K2-18, naine rouge',172.560,7.588,124,'1,27 g (nuages)','Cités des nuages, carburant. Terraformation impossible.'],
-['pe06','PE06','Kepler-186f','Kepler-186, naine rouge',298.653,43.955,580,'1,05 g','Existence incertaine.'],
+['pe06','PE06','Kepler-186f','Kepler-186, naine rouge',298.653,43.955,580,'1,05 g','Confirmée (2014). Froide, au bord externe de la zone.'],
 ['pe07','PE07','Kepler-442b','Kepler-442, naine orange calme',285.367,39.280,1196,'1,3 g','Monde idéal, accessible seulement par MG.'],
-['pe08','PE08','Kepler-452b','Kepler-452, naine jaune comme le Soleil',296.004,44.278,1800,'1,9 g','« Seconde Terre » lointaine, la plus éloignée de l\'empire.']
+['pe08','PE08','Kepler-452b','Kepler-452, naine jaune comme le Soleil',296.004,44.278,1800,'1,9 g','« Seconde Terre » lointaine, la plus éloignée de l\'empire. ⚠️ Existence contestée par certains astronomes (Mullally et al. 2018).'],
+['pc04','PC04','Luyten b','Étoile de Luyten (GJ 273), naine rouge M3,5 calme',111.852,5.226,12.2,'1,6 g','✅ Monde tempéré autour d\'une étoile calme. Candidat sérieux pour une nouvelle colonie du Centre. Ajoutée le 11 déc. 2026.'],
+['pc05','PC05','GJ 1061 d','GJ 1061, naine rouge M5,5 peu active',53.999,-44.513,12.0,'1,3 g','✅ Monde frais : taïga et glaciers sur la face éclairée. Ajoutée le 11 déc. 2026.'],
+['pc06','PC06','GJ 1061 c','GJ 1061, naine rouge M5,5 peu active',53.999,-44.513,12.0,'1,3 g','⚠️ Trop chaude : chantier de terraformation (pare-soleil), pas encore habitable. Ajoutée le 11 déc. 2026.',0,1],
+['pc07','PC07','Teegarden c','Étoile de Teegarden, naine rouge calme',43.254,16.881,12.5,'1,0 g','✅ Voisine froide de la capitale Teegarden b ; chantier de terraformation. Ajoutée le 11 déc. 2026.',0,1],
+['pi07','PI07','GJ 1002 b','GJ 1002, naine rouge M5,5 très calme',1.68,-7.538,15.8,'1,0 g','✅ La plus proche de la Terre par la masse (environ 1 g) : monde frais autour d\'une étoile très calme. Ajoutée le 11 déc. 2026.'],
+['pi08','PI08','GJ 1002 c','GJ 1002, naine rouge M5,5 très calme',1.68,-7.538,15.8,'1,1 g','✅ Froide : chantier de terraformation. Ajoutée le 11 déc. 2026.',0,1],
+['pi09','PI09','Wolf 1069 b','Wolf 1069, naine rouge M5',306.522,58.573,31.2,'1,1 g','✅ Presque de masse terrestre, seule autour de son étoile, verrouillée. Ajoutée le 11 déc. 2026.'],
+['pi10','PI10','L 98-59 f','L 98-59, naine rouge M3, système de cinq planètes',124.532,-68.313,34.6,'1,6 g','✅ Cinquième planète d\'un système compact, la seule tempérée. Ajoutée le 11 déc. 2026.'],
+['pi11','PI11','Gliese 12 b','Gliese 12, naine rouge M4 calme',3.955,13.556,39.7,'1,0 g','⚠️ Trop chaude : chantier de terraformation (pare-soleil), pas encore habitable. Ajoutée le 11 déc. 2026.'],
+['pe09','PE09','LP 890-9 c','LP 890-9, naine rouge M6',64.13,-28.315,105,'1,7 g','✅ Tempérée, autour d\'une petite étoile M6. Ajoutée le 11 déc. 2026.'],
+['pe10','PE10','K2-72 e','K2-72, naine rouge M2,7',334.621,-9.612,217,'1,6 g','✅ Taille et lumière proches de la Terre, dans un système de quatre planètes. Ajoutée le 11 déc. 2026.'],
+['pe11','PE11','Kepler-1649 c','Kepler-1649, naine rouge M5 éruptive',292.5,41.83,301,'1,1 g','✅ Jumelle de taille de la Terre. Ajoutée le 11 déc. 2026.'],
+['pe12','PE12','Kepler-1229 b','Kepler-1229, naine rouge',297.488,46.996,865,'1,8 g','✅ Froide : villes sous la glace, terraformation en cours. Ajoutée le 11 déc. 2026.'],
+['pe13','PE13','Kepler-62 f','Kepler-62, naine orange K2',283.213,45.35,990,'1,8 g','✅ Froide : chantier de terraformation au CO2. Ajoutée le 11 déc. 2026.']
 ].map(a=>({k:a[0],code:a[1],name:a[2],star:a[3],ra:a[4],dec:a[5],d:a[6],g:a[7],note:a[8],fic:!!a[9],twin:!!a[10]}));
 const T=[[-0.0548755604,-0.8734370902,-0.4838350155],[0.4941094279,-0.4448296300,0.7469822445],[-0.8676661490,-0.1980763734,0.4559837762]];
 for(const w of W){const ra=w.ra*D,de=w.dec*D,v=[Math.cos(de)*Math.cos(ra),Math.cos(de)*Math.sin(ra),Math.sin(de)];
@@ -306,7 +321,7 @@ function dot(w,x,y){const c=w.fic?css('--ch'):col(w),r=w.k===sel?7:5;
  if(FOI[w.k]){ctx.fillStyle='#e9d9a6';ctx.font='12px serif';ctx.textAlign='center';ctx.fillText('✦',x,y-r-6)}
  ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);if(w.fic){ctx.fillStyle='#0b1020';ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=2.2;ctx.stroke()}else{ctx.fillStyle=c;ctx.fill()}
  hits.push({k:w.k,x,y})}
-function placeLabel(w,x,y,placed){let t=w.code+' '+w.name;if(w.k==='pi03')t='PI03-05 TRAPPIST-1 e, f, g';if(w.k==='pe03')t='PE03-04 TOI-700 d, e';
+function placeLabel(w,x,y,placed){let t=w.code+' '+w.name;if(w.k==='pi03')t='PI03-05 TRAPPIST-1 e, f, g';if(w.k==='pe03')t='PE03-04 TOI-700 d, e';if(w.k==='pc05')t='PC05-06 GJ 1061 d, c';if(w.k==='pc03')t='PC03, PC07 Teegarden b, c';if(w.k==='pi07')t='PI07-08 GJ 1002 b, c';
  ctx.font='14px "Source Sans 3",sans-serif';const tw=ctx.measureText(t).width;
  for(const [dx,dy,al] of [[10,4,'left'],[-10,4,'right'],[10,-10,'left'],[10,18,'left'],[-10,-10,'right'],[-10,18,'right']]){
   const x0=al==='left'?x+dx:x+dx-tw,box={x0,y0:y+dy-12,x1:x0+tw,y1:y+dy+3};
