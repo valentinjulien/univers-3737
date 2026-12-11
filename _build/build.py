@@ -101,7 +101,7 @@ def card(href,title,txt,tag): return f'<a class="card" href="{href}"><span class
 desc={"carte-terre":"Mappemonde de 3737 : mers montées, blocs et capitales.","carte-colonies":"Le voisinage galactique, les colonies et les routes du MG.",
 "vaisseaux-3d":"Les classes de vaisseaux à faire tourner, avec la configuration de saut.","planches":"Les plans à l'échelle de chaque classe."}
 for s,t,src,g in PAGES: cards.append(card("/%s.html"%s,t,desc[s],g))
-dd={"vaisseaux":"Classes, stations orbitales, moteur galactique à 1 000 c.","armes-armure":"L'Égide et ses 7 couches, puis les armes : individuelles, intégrées, embarquées, guerre spatiale.",
+dd={"vaisseaux":"Classes, stations orbitales, moteur galactique à un million de c.","armes-armure":"L'Égide et ses 7 couches, puis les armes : individuelles, intégrées, embarquées, guerre spatiale.",
 "robots":"IA étroites, IA de bord, interdits et robots.","theories":"24 théories compatibles avec la physique connue.","medecine":"Cryo, organes, implants, droit génétique.",
 "fiches":"Les exoplanètes réelles colonisées en 3737.","cultures":"Fondateurs, langues, Foi de la Maintenance, corps des colons.","droit":"Métropole, compagnies à charte, traités et conflits.","choix":"Les 80 décisions qui fixent l'univers."}
 for s,t,sh,f,g in DOCS: cards.append(card("/docs/%s.html"%s,sh,dd[s],g))

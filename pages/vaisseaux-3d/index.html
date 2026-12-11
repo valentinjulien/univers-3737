@@ -64,13 +64,13 @@ dt{color:var(--soft)}dd{margin:0}
 <script>
 {
 const M=[
- {id:"estafette",n:"Estafette",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",crew:"1 pilote",txt:"Monoplace MG en fer de lance. Apesanteur ; ne se pose pas.",
+ {id:"estafette",n:"Estafette",L:8.5,W:4.5,H:2,b:10,rad:150,am:570,cf:1.2,cx:.45,ca:1,mass:"20 t",crew:"1 pilote",grav:"siège centrifuge (0,6 g aux pieds) ; 0,1 g de poussée en approche (2,9 jours par bout)",txt:"Monoplace MG en fer de lance ; ne se pose pas. Siège centrifuge de 1,2 m. En approche, poussée continue à 0,1 g par un moteur à antimatière au bout d'un mât de 100 m.",
   side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
   plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
- {id:"proscrit",n:"Chasseur-courrier",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",crew:"4 couchettes ; 1 pilote suffit",txt:"Corps portant trapu. Le Proscrit, le vaisseau de Lucan, est un chasseur-courrier. Apesanteur ; descend au MC sans sa nacelle.",
+ {id:"proscrit",n:"Chasseur-courrier",L:12.5,W:7,H:4,b:15,rad:1000,am:3400,cf:1.8,cx:.5,ca:1,mass:"120 t",crew:"4 couchettes ; 1 pilote suffit",grav:"centrifugeuse (1 g aux pieds, 30 à 60 min par jour) ; 0,1 g de poussée en approche (2,9 jours par bout)",txt:"Corps portant trapu. Le Proscrit, le vaisseau de Lucan, est un chasseur-courrier. Centrifugeuse de 1,8 m de rayon. En approche, poussée continue à 0,1 g par un moteur à antimatière au bout d'un mât de 100 m, la soute pleine d'eau. Descend au MC sans sa nacelle.",
   side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
   plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
- {id:"navette",n:"Navette",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",crew:"18 (3 + 15 passagers)",txt:"Delta épais à soute ventrale. Passagers et diplomatie.",
+ {id:"navette",n:"Navette",L:17,W:9,H:5,b:20,rad:1500,am:5700,cf:2,cx:.45,ca:2,mass:"200 t",crew:"18 (3 + 15 passagers)",grav:"centrifugeuse à deux places (1 g aux pieds) ; 0,1 g de poussée en approche (2,9 jours par bout)",txt:"Delta épais à soute ventrale. Passagers et diplomatie. Centrifugeuse à deux places. En approche, poussée continue à 0,1 g par un moteur à antimatière au bout d'un mât de 100 m, la soute pleine d'eau.",
   side:[[1,.05],[.75,-.35],[.3,-.5],[0,-.42],[0,.2],[.2,.5],[.8,.45]],
   plan:[[1,0],[.9,-.08],[.1,-.5],[0,-.42],[0,.42],[.1,.5],[.9,.08]]},
  {id:"commerce",n:"Vaisseau de commerce",L:28,D:28,seg:40,b:40,rad:50000,fw:100,mods:4,ml:15,mw:6,mass:"5 000 t",crew:"40 (36 + 4 passagers)",txt:"Tambour de conteneurs, bouclier frontal. 1 g grâce à 4 modules sur câbles de 224 m."},
@@ -81,7 +81,7 @@ const M=[
 const R=224,W2=2*Math.PI/60*2; // 2 tr/min en rad/s
 const pick=document.getElementById("pick"),panel=document.getElementById("panel"),stage=document.getElementById("stage");
 pick.innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===3}">${m.n}</button>`).join("");
-const opt={bubble:true,rad:true,mods:true,spin:true,labels:false,jump:false};let tail=null,fold=null;
+const opt={bubble:true,rad:true,mods:true,spin:true,labels:false,jump:false,cf:true};let tail=null,fold=null,boom=null;
 if(!window.THREE){document.getElementById("load").textContent="Le moteur 3D n'a pas pu se charger.";}
 else{
 document.getElementById("load").remove();
@@ -112,6 +112,7 @@ panelTex.encoding=THREE.sRGBEncoding;
 const roughTex=cv(256,256,(x,w,h)=>{x.fillStyle="#7a7a7a";x.fillRect(0,0,w,h);for(let i=0;i<3000;i++){const g=Math.floor(90+rnd()*90);x.fillStyle=`rgb(${g},${g},${g})`;x.fillRect(rnd()*w,rnd()*h,3,3)}});
 const radTex=cv(64,256,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#ff9a5c");g.addColorStop(.5,"#ff5a2a");g.addColorStop(1,"#c2280f");x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle="rgba(60,10,0,.55)";for(let i=0;i<w;i+=8)x.fillRect(i,0,2,h)});
 radTex.encoding=THREE.sRGBEncoding;
+const latTex=cv(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="#c9d2e0";x.lineWidth=6;x.strokeRect(3,0,w-6,h);x.lineWidth=4;x.beginPath();x.moveTo(3,0);x.lineTo(w-3,h);x.moveTo(3,h);x.lineTo(w-3,0);x.stroke();x.fillStyle="#c9d2e0";x.fillRect(0,0,w,5)});
 const hullMat=(ru,rv,flat)=>{const m=new THREE.MeshStandardMaterial({color:0xffffff,map:panelTex.clone(),roughnessMap:roughTex,metalness:.6,roughness:.55,flatShading:!!flat});m.map.needsUpdate=true;m.map.repeat.set(ru,rv);return m};
 // ciel : étoiles, soleil, planète, fixés à la caméra
 const sky=new THREE.Group();scene.add(sky);
@@ -188,7 +189,26 @@ function small(m){const g=new THREE.Group();T="Coque (plaques de blindage)";g.ad
  {const c=sec(m,.001),yc=(c.yt+c.yb)/2,re=Math.min(H*.2,c.w*.45);[-1,1].forEach(sd=>engine(g,sd*c.w*.45,yc,-L/2-.02,re,0))}
  T="Radiateurs, vers 1 200 °C (déployés en approche)";const pw=m.rad/2/L,rg=new THREE.Group(),pn=[];[-1,1].forEach(sd=>{const geo=new THREE.BoxGeometry(pw,.08,L);geo.translate(sd*pw/2,0,0);const p=mesh(geo,hot);p.position.set(sd*m.W*.45,0,0);rg.add(p);pn.push(p)});g.add(rg);
  fold={pn,t:opt.jump?0:1};
- return {g,rg,ext:m.b/2*1.15};}
+ // poussée continue : mât en treillis déployable, moteur à antimatière au bout, ailettes sur le mât
+ const BL=100,mg=new THREE.Group();{const c=sec(m,.001);mg.position.set(0,(c.yt+c.yb)/2,-L/2+1);g.add(mg)}
+ T="Boîte du mât (il s'y replie pour le saut)";{const bx=mesh(new THREE.BoxGeometry(.9,.9,1),dark);bx.position.z=-.5;mg.add(bx)}
+ T="Mât en treillis déployable (100 m, rentré pour le saut)";const lat=latTex.clone();lat.needsUpdate=true;const mgeo=new THREE.CylinderGeometry(.42,.42,1,4,1,true);mgeo.translate(0,.5,0);mgeo.rotateX(-Math.PI/2);mgeo.rotateZ(Math.PI/4);
+ const mast=mesh(mgeo,new THREE.MeshStandardMaterial({map:lat,alphaTest:.5,side:THREE.DoubleSide,metalness:.6,roughness:.4}));mast.position.z=-1;mg.add(mast);
+ const eng=new THREE.Group();mg.add(eng);
+ T="Écran en tungstène (met le vaisseau à l'ombre des rayons gamma)";{const sh=mesh(new THREE.CylinderGeometry(.6,.6,.1,24),steel);sh.rotation.x=Math.PI/2;sh.position.z=-.05;eng.add(sh)}
+ T="Moteur à antimatière (bobines de la tuyère magnétique)";{const core=mesh(new THREE.CylinderGeometry(.18,.18,.5,12),dark);core.rotation.x=Math.PI/2;core.position.z=-.35;eng.add(core);[-.22,-.4,-.58].forEach(z=>{const t=mesh(new THREE.TorusGeometry(.42,.07,8,28),bellM);t.position.z=z;eng.add(t)})}
+ T="Jet d'eau ionisée à 3 000 km/s (poussée de 0,1 g)";const pg=new THREE.ConeGeometry(2.5,30,24,1,true);pg.translate(0,-15,0);pg.rotateX(Math.PI/2);
+ const plume=mesh(pg,new THREE.MeshBasicMaterial({color:0x6fb8ff,transparent:true,opacity:.18,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide}));plume.userData.ns=1;plume.position.z=-.65;eng.add(plume);
+ T="Ailettes de radiateurs du mât, vers 1 400 °C (vues par la tranche depuis le moteur)";const bf=new THREE.Group(),bfins=[],fl=80,bw=m.am/2/fl;mg.add(bf);
+ [-1,1].forEach(sd=>{const geo=new THREE.BoxGeometry(bw,.05,fl);geo.translate(sd*bw/2,0,-fl/2);const p=mesh(geo,hot);p.position.set(sd*.42,0,-1-BL*.08);bf.add(p);bfins.push(p)});
+ boom={mast,lat,eng,fins:bfins,plume,BL,t:opt.jump?0:1};
+ // centrifugeuse vue en transparence
+ T="Centrifugeuse (vue en transparence, 22 tr/min)";const cg=new THREE.Group();{const c=sec(m,m.cx);cg.position.set(0,(c.yt+c.yb)/2,c.z);cg.rotation.x=-Math.PI/2;
+  const gm=new THREE.MeshBasicMaterial({color:0x7fd8ff,transparent:true,opacity:.5,depthTest:false,depthWrite:false,side:THREE.DoubleSide});
+  const rr=mesh(new THREE.RingGeometry(m.cf*.94,m.cf,48),gm);rr.renderOrder=10;cg.add(rr);const hub=mesh(new THREE.CircleGeometry(.15,16),gm);hub.renderOrder=10;cg.add(hub);
+  for(let k=0;k<m.ca;k++){const a=k/m.ca*6.283,ar=new THREE.PlaneGeometry(m.cf*.9,.5);ar.translate(m.cf*.47,0,0);const o=mesh(ar,gm);o.rotation.z=a;o.renderOrder=10;cg.add(o)}
+  const cw=new THREE.Group();cw.add(cg);g.add(cw);cg.userData.ns=1;cw.visible=opt.cf;spinners.push([cg,11,1]);
+  return {g,rg,rg2:bf,cf:cw,ext:m.b/2*1.15,close:m.b/2*1.15,all:62};}}
 function big(m){const g=new THREE.Group(),r=m.D/2;T="Coque du tambour (plaques de blindage)";
  const hull=mesh(new THREE.CylinderGeometry(r,r,m.L,m.seg,1,false),hullMat(Math.round(Math.PI*m.D/16),Math.max(1,Math.round(m.L/16)),m.seg<12));hull.rotation.x=Math.PI/2;g.add(hull);
  if(m.id==="commerce"){T="Bouclier frontal (poussières et micrométéorites)";const sh=mesh(new THREE.CylinderGeometry(r*1.04,r*1.04,1.2,m.seg),dark);sh.rotation.x=Math.PI/2;sh.position.z=m.L/2;g.add(sh);T="Cerclage de structure";for(let k=1;k<4;k++){const t=mesh(new THREE.TorusGeometry(r*1.005,.35,6,m.seg),dark);t.position.z=-m.L/2+k*m.L/4;g.add(t)}}
@@ -231,21 +251,22 @@ function station(){const g=new THREE.Group();T="Anneau habité (1 g, 3 ponts)";c
  T="Quai d'amarrage axial";const dock=mesh(new THREE.CylinderGeometry(12,12,8,6),dark);dock.rotation.x=Math.PI/2;dock.position.z=134;g.add(dock);
  spinners=rings;modState=null;return {g,rg:null,ext:240};}
 function build(i){if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose()})}
- cur=M[i];T="";tail=null;fold=null;const r=cur.st?station():cur.plan?(spinners=[],modState=null,small(cur)):big(cur);root=r.g;T="";
+ cur=M[i];T="";tail=null;fold=null;boom=null;const r=cur.st?station():cur.plan?(spinners=[],modState=null,small(cur)):big(cur);root=r.g;T="";
  if(!cur.st){const bs=new THREE.SphereGeometry(cur.b/2,48,24);const bub=new THREE.Group();bub.add(mesh(bs,glass),mesh(bs,wire));bub.name="bubble";root.add(bub);bub.visible=opt.bubble}
- root.userData.rg=r.rg;if(r.rg)r.rg.visible=opt.rad;scene.add(root);
- root.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.name!=="bubble"){o.castShadow=true;o.receiveShadow=true}});
+ root.userData.rg=r.rg;root.userData.rg2=r.rg2;root.userData.cf=r.cf;if(r.rg)r.rg.visible=opt.rad;if(r.rg2)r.rg2.visible=opt.rad;scene.add(root);
+ root.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.name!=="bubble"&&!o.userData.ns&&!o.parent.userData.ns){o.castShadow=true;o.receiveShadow=true}});
  {const e=cur.st?260:cur.D?Math.max(cur.D,cur.L)*1.3:cur.b*.8,sc=sun.shadow.camera;sun.position.copy(SUN).multiplyScalar(e*2);sc.left=sc.bottom=-e;sc.right=sc.top=e;sc.near=e*.1;sc.far=e*4;sc.updateProjectionMatrix();sun.shadow.normalBias=e*.002}
- const frame=e=>{const d=e*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update()};root.userData.frame=frame;root.userData.ext=r.ext;root.userData.close=r.close;
+ const frame=(e,cz=0)=>{const d=e*2.6;cam.position.set(d*.7,d*.45,d*.75+cz);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,cz);ctl.update()};root.userData.frame=frame;root.userData.ext=r.ext;root.userData.close=r.close;root.userData.all=r.all;
  const d=r.ext*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update();
  [...pick.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
  const dims=cur.st?"Rayon 224 m, profondeur 20 m, hauteur 12 m (3 ponts)":cur.D?`${cur.D} m de diamètre × ${cur.L} m`:`${String(cur.L).replace(".",",")} × ${String(cur.W).replace(".",",")} × ${cur.H} m`;
  const rad=cur.rad?(cur.rad>=10000?(cur.rad/10000).toLocaleString("fr-FR")+" ha":cur.rad.toLocaleString("fr-FR")+" m²"):"";
- panel.innerHTML=`<h2>${cur.n}</h2><p>${cur.txt}</p><dl><dt>Dimensions</dt><dd>${dims}</dd>${cur.st?"<dt>Gravité</dt><dd>1 g à 2 tr/min ; 5 000 habitants (2 500 par anneau) + ~500 de passage</dd>":`<dt>Bulle</dt><dd>${cur.b} m</dd><dt>Masse</dt><dd>${cur.mass}</dd><dt>Équipage</dt><dd>${cur.crew}</dd><dt>Radiateurs</dt><dd>environ ${rad}</dd>`}</dl>${cur.D?`<div class="tog" style="margin-bottom:6px"><button type="button" id="b-close" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Gros plan sur la coque</button><button type="button" id="b-all" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Vue d'ensemble</button></div>`:""}<div class="tog"><label><input type="checkbox" id="t-labels" ${opt.labels?"checked":""}>Étiquettes</label>${cur.st?"":`<label><input type="checkbox" id="t-bubble" ${opt.bubble?"checked":""}>Bulle</label><label><input type="checkbox" id="t-rad" ${opt.rad?"checked":""}>Radiateurs</label>`}${cur.mods?`<label><input type="checkbox" id="t-mods" ${opt.mods?"checked":""}>Modules déroulés</label>`:""}${cur.st?"":`<label><input type="checkbox" id="t-jump" ${opt.jump?"checked":""}>Configuration de saut</label>`}${cur.mods||cur.st?`<label><input type="checkbox" id="t-spin" ${opt.spin?"checked":""}>Rotation réelle (2 tr/min)</label>`:""}</div>`;
- const bc=panel.querySelector("#b-close"),ba=panel.querySelector("#b-all");if(bc){bc.onclick=()=>root.userData.frame(root.userData.close);ba.onclick=()=>root.userData.frame(root.userData.ext)}
+ panel.innerHTML=`<h2>${cur.n}</h2><p>${cur.txt}</p><dl><dt>Dimensions</dt><dd>${dims}</dd>${cur.st?"<dt>Gravité</dt><dd>1 g à 2 tr/min ; 5 000 habitants (2 500 par anneau) + ~500 de passage</dd>":`<dt>Bulle</dt><dd>${cur.b} m</dd><dt>Masse</dt><dd>${cur.mass}</dd><dt>Équipage</dt><dd>${cur.crew}</dd>${cur.grav?`<dt>Gravité</dt><dd>${cur.grav}</dd>`:""}<dt>Radiateurs</dt><dd>environ ${rad}${cur.am?` sur la coque, + ${cur.am.toLocaleString("fr-FR")} m² sur le mât pour la poussée continue`:""}</dd>`}</dl>${cur.D||cur.plan?`<div class="tog" style="margin-bottom:6px"><button type="button" id="b-close" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Gros plan sur la coque</button><button type="button" id="b-all" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Vue d'ensemble</button></div>`:""}<div class="tog"><label><input type="checkbox" id="t-labels" ${opt.labels?"checked":""}>Étiquettes</label>${cur.st?"":`<label><input type="checkbox" id="t-bubble" ${opt.bubble?"checked":""}>Bulle</label><label><input type="checkbox" id="t-rad" ${opt.rad?"checked":""}>Radiateurs</label>`}${cur.plan?`<label><input type="checkbox" id="t-cf" ${opt.cf?"checked":""}>Centrifugeuse</label>`:""}${cur.mods?`<label><input type="checkbox" id="t-mods" ${opt.mods?"checked":""}>Modules déroulés</label>`:""}${cur.st?"":`<label><input type="checkbox" id="t-jump" ${opt.jump?"checked":""}>Configuration de saut</label>`}${cur.mods||cur.st?`<label><input type="checkbox" id="t-spin" ${opt.spin?"checked":""}>Rotation réelle (2 tr/min)</label>`:""}</div>`;
+ const bc=panel.querySelector("#b-close"),ba=panel.querySelector("#b-all");if(bc){bc.onclick=()=>root.userData.frame(root.userData.close);ba.onclick=()=>root.userData.frame(root.userData.all||root.userData.ext,cur.plan?-50:0)}
  panel.querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{const k=el.id.slice(2);opt[k]=el.checked;
   if(k==="bubble"){const b=root.getObjectByName("bubble");if(b)b.visible=el.checked}
-  if(k==="rad"&&root.userData.rg)root.userData.rg.visible=el.checked;
+  if(k==="rad")[root.userData.rg,root.userData.rg2].forEach(x=>{if(x)x.visible=el.checked});
+  if(k==="cf"&&root.userData.cf)root.userData.cf.visible=el.checked;
   if(k==="labels")makeLabels();
   if(k==="jump"&&el.checked&&!opt.bubble){opt.bubble=true;const b=root.getObjectByName("bubble");if(b)b.visible=true;const c=panel.querySelector("#t-bubble");if(c)c.checked=true}}));
  makeLabels();}
@@ -275,7 +296,7 @@ function size(){const w=stage.clientWidth,h=stage.clientHeight;ren.setSize(w,h,f
 const ro=new ResizeObserver(size);ro.observe(stage);
 const clock=new THREE.Clock(),still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 function tick(){const dt=Math.min(.05,clock.getDelta());
- if(opt.spin&&!still&&!(opt.jump&&!cur.st))spinners.forEach(([g,s])=>g.rotation.z+=s*W2*dt);
+ if(!still)spinners.forEach(([g,s,a])=>{if(a||(opt.spin&&!(opt.jump&&!cur.st)))g.rotation.z+=s*W2*dt});
  if(modState){const tgt=opt.mods&&!opt.jump?R:modState.r0;modState.cur+=(tgt-modState.cur)*Math.min(1,dt*1.5);
   for(const o of modState.mods){const x=Math.cos(o.a)*modState.cur,y=Math.sin(o.a)*modState.cur;o.b.position.set(x,y,0);o.b.rotation.z=o.a+Math.PI/2;
    const p=o.ln.geometry.attributes.position;p.setXYZ(0,Math.cos(o.a)*modState.hr,Math.sin(o.a)*modState.hr,0);p.setXYZ(1,x,y,0);p.needsUpdate=true}}
@@ -283,6 +304,8 @@ function tick(){const dt=Math.min(.05,clock.getDelta());
  if(tail){tail.t+=((opt.jump?0:1)-tail.t)*k;const t=tail.t,L=tail.L;tail.segs.forEach((sg,i)=>{sg.position.z=-L/2+tail.segL/2-t*tail.segL*(i+1)});
   const f=cl((t-.75)/.25);tail.fins.forEach(p=>{p.scale.set(f,1,f);p.visible=f>.01})}
  if(fold){fold.t+=((opt.jump?0:1)-fold.t)*k;const f=cl(fold.t);fold.pn.forEach(p=>{p.scale.x=f;p.visible=f>.01})}
+ if(boom){boom.t+=((opt.jump?0:1)-boom.t)*k;const t=cl(boom.t),len=boom.BL*t;boom.mast.scale.z=Math.max(.001,len);boom.mast.visible=len>.05;boom.lat.repeat.set(4,Math.max(1,len/.8));boom.eng.position.z=-1.05-len;
+  const f=cl((t-.75)/.25);boom.fins.forEach(p=>{p.scale.set(f,1,f);p.visible=f>.01});boom.plume.visible=t>.97}
  ctl.update();placeLabels();ren.render(scene,cam);requestAnimationFrame(tick)}
 build(3);size();tick();
 }

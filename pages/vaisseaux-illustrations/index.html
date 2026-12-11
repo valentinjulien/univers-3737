@@ -93,16 +93,16 @@ const CIRC=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)/2,Math.sin(i*Ma
 const OCT=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8),Math.sin(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8)].map(v=>v*.96));
 const DRUM=[[.96,-.5],[1,-.42],[1,.42],[.96,.5],[.04,.5],[0,.42],[0,-.42],[.04,-.5]];
 const ships=[
- {id:"estafette",n:"Estafette",role:"Monoplace MG",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",cargo:"quelques centaines de kg",crew:"1 pilote",grav:false,ch:"0,44 (22 kg par bond)",
-  txt:"Fer de lance aplati, ailerons repliés. Le moins cher des vaisseaux qui sautent ; ne se pose pas.",
+ {id:"estafette",n:"Estafette",role:"Monoplace MG",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",cargo:"quelques centaines de kg",crew:"1 pilote",grav:false,am:570,ch:"0,44 (22 kg par bond)",
+  txt:"Fer de lance aplati, ailerons repliés. Le moins cher des vaisseaux qui sautent ; ne se pose pas. Siège centrifuge (0,6 g aux pieds) ; en approche, poussée continue à 0,1 g.",
   side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
   plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
- {id:"proscrit",n:"Chasseur-courrier",role:"Courrier rapide (ex. : le Proscrit, de Lucan)",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",cargo:"25 t",crew:"4 couchettes ; 1 pilote suffit",grav:false,ch:"1 (50 kg par bond)",
-  txt:"Flèche trapue en corps portant. Descend au MC en laissant sa nacelle de propulsion en orbite.",
+ {id:"proscrit",n:"Chasseur-courrier",role:"Courrier rapide (ex. : le Proscrit, de Lucan)",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",cargo:"25 t",crew:"4 couchettes ; 1 pilote suffit",grav:false,am:3400,ch:"1 (50 kg par bond)",
+  txt:"Flèche trapue en corps portant. Descend au MC en laissant sa nacelle de propulsion en orbite. Centrifugeuse de 1,8 m (1 g aux pieds) ; en approche, poussée continue à 0,1 g, la soute pleine d'eau.",
   side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
   plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
- {id:"navette",n:"Navette",role:"Petit transporteur",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",cargo:"40 t",crew:"18 (3 + 15 passagers)",grav:false,ch:"1,8 (90 kg par bond)",
-  txt:"Delta épais à soute ventrale. Passagers et diplomatie, descend sur les mondes.",
+ {id:"navette",n:"Navette",role:"Petit transporteur",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",cargo:"40 t",crew:"18 (3 + 15 passagers)",grav:false,am:5700,ch:"1,8 (90 kg par bond)",
+  txt:"Delta épais à soute ventrale. Passagers et diplomatie, descend sur les mondes. Centrifugeuse à deux places ; en approche, poussée continue à 0,1 g, la soute pleine d'eau.",
   side:[[1,.05],[.75,-.35],[.3,-.5],[0,-.42],[0,.2],[.2,.5],[.8,.45]],
   plan:[[1,0],[.9,-.08],[.1,-.5],[0,-.42],[0,.42],[.1,.5],[.9,.08]]},
  {id:"commerce",n:"Vaisseau de commerce",role:"La taille la plus rentable",L:28,W:28,H:28,b:40,drum:1,rad:50000,fw:100,mass:"5 000 t",cargo:"2 500 t",crew:"40 (36 + 4 passagers)",grav:true,mods:4,ml:15,mw:6,ch:"7 (350 kg par bond)",
@@ -191,10 +191,22 @@ const radv=sh=>sh.drum?radDrum(sh):(W,H)=>{const pw=sh.rad/2/sh.L,span=2*pw+sh.W
  const a=sh.rad>=10000?(sh.rad/10000).toLocaleString("fr-FR")+" hectares":sh.rad.toLocaleString("fr-FR")+" m²";
  o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C</text><text x="12" y="38" fill="var(--soft)">Déployés pendant l'approche à 0,02 g ; repliés avant chaque saut</text>`;
  return o+bar(16,H-14,s,W*.35)};
-document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":"Apesanteur"}</span><p>${sh.txt}</p><dl>
+const thrv=sh=>(W,H)=>{const BL=100,fl=80,bw=sh.am/2/fl,s=Math.min((W-60)/(sh.L+BL+32),(H-110)/(2*bw+4)),cy=(H+40)/2,xr=W-24-sh.L*s,xe=xr-BL*s,fx0=xr-9*s,fx1=fx0-fl*s;
+ let o=`<defs><linearGradient id="t${sh.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset=".5" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb199"/></linearGradient><linearGradient id="j${sh.id}" x1="1" x2="0"><stop offset="0" stop-color="#7fd8ff" stop-opacity=".7"/><stop offset="1" stop-color="#7fd8ff" stop-opacity="0"/></linearGradient></defs>`;
+ o+=`<rect x="${f(fx1)}" y="${f(cy-bw*s)}" width="${f(fl*s)}" height="${f(2*bw*s)}" fill="url(#t${sh.id})" opacity=".75"/>`;
+ o+=`<line x1="${f(xr)}" y1="${f(cy)}" x2="${f(xe)}" y2="${f(cy)}" stroke="#c9d2e0" stroke-width="2" stroke-dasharray="3 2"/>`;
+ o+=`<polygon points="${f(xe-3)},${f(cy)} ${f(xe-3-30*s)},${f(cy-2.5*s-3)} ${f(xe-3-30*s)},${f(cy+2.5*s+3)}" fill="url(#j${sh.id})"/>`;
+ o+=`<rect x="${f(xe-3)}" y="${f(cy-5)}" width="4" height="10" fill="#9aa6b8"/>`;
+ o+=hull(sh.plan,P,xr+sh.L*s/2,cy,sh.L*s,Math.max(3,sh.W*s));
+ o+=`<circle cx="${f(xr+sh.L*s/2)}" cy="${f(cy)}" r="${f(sh.b/2*s)}" fill="none" stroke="var(--sky)" stroke-dasharray="4 4" opacity=".7"/>`;
+ const tl=(x,y,t,a)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${a||"middle"}" font-size="12" fill="var(--soft)">${t}</text>`;
+ o+=tl(xe-6,cy+22,"moteur à antimatière et écran","end")+tl((fx0+fx1)/2,cy-bw*s-8,`ailettes du mât : ${sh.am.toLocaleString("fr-FR")} m², vers 1 400 °C`)+tl(xr+sh.L*s/2,cy+sh.b/2*s+16,"vaisseau");
+ o+=`<text x="12" y="20">Poussée continue à 0,1 g pendant l'approche : environ 2,9 jours à chaque bout du voyage</text><text x="12" y="38" fill="var(--soft)">Moteur au bout d'un mât déployable de 100 m, pour que l'écran mette le vaisseau à l'ombre des rayons gamma</text><text x="12" y="56" fill="var(--soft)">Pour le saut : mât et ailettes repliés dans la coque ; jet coupé à 100 000 km des stations</text>`;
+ return o+bar(16,H-14,s,W*.35)};
+document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":"Centrifugeuse + 0,1 g en approche"}</span><p>${sh.txt}</p><dl>
 <dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b} m</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd><dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
-<div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"} dans sa bulle</h4><div class="fig" id="${sh.id}-p"></div></div><div class="view wide"><h4>En approche, radiateurs déployés (vue de dessus)</h4><div class="fig" id="${sh.id}-r"></div></div>${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
-ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));fig(document.getElementById(sh.id+"-r"),radv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
+<div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"} dans sa bulle</h4><div class="fig" id="${sh.id}-p"></div></div><div class="view wide"><h4>En approche, radiateurs déployés (vue de dessus)</h4><div class="fig" id="${sh.id}-r"></div></div>${sh.am?`<div class="view wide"><h4>En poussée continue à 0,1 g, mât déployé (vue de dessus)</h4><div class="fig" id="${sh.id}-t"></div></div>`:""}${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
+ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));fig(document.getElementById(sh.id+"-r"),radv(sh));if(sh.am)fig(document.getElementById(sh.id+"-t"),thrv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
 
 document.getElementById("legend").innerHTML=ships.map((sh,i)=>`<li><b>${i+1}</b>${sh.n} (${sh.drum?"tambour de "+sh.L:sh.L} m)</li>`).join("");
 fig(document.getElementById("lineup"),(W,H)=>{const gap=14,tot=ships.reduce((t,sh)=>t+sh.L,0)+gap*(ships.length-1),s=Math.min((W-32)/tot,(H-110)/155),base=H-34;let x=16+(W-32-tot*s)/2,o=`<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--soft)" stroke-opacity=".5"/>`;

@@ -63,7 +63,7 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 <body>
 <header class="band wrap">
 <h1>Les mondes à coloniser : tous tiennent dans 2 % de la Galaxie</h1>
-<p class="lede">Quatorze mondes réels et quatre mondes du roman, à leurs vraies positions, reliés par dix routes spatiales. Le plus lointain, Kepler-452b, est à 1 800 années-lumière : à 1 000 fois la vitesse de la lumière, c'est 23,5 mois de voyage porte à porte, alors que la Voie lactée mesure 100 000 années-lumière. L'empire de 3737 n'occupe qu'une bulle autour du Soleil, dans le bras d'Orion.</p>
+<p class="lede">Quatorze mondes réels et quatre mondes du roman, à leurs vraies positions, reliés par dix routes spatiales. Le plus lointain, Kepler-452b, est à 1 800 années-lumière : à un million de fois la vitesse de la lumière, il faut 16 bulles d'une heure, chacune suivie de 24 heures de repos du moteur, et le voyage porte à porte prend environ 4 semaines. Jusqu'à 114 années-lumière, une seule bulle suffit : environ 12,5 jours, presque tout en approche au moteur à fusion. La Voie lactée, elle, mesure 100 000 années-lumière : le centre est à 8 mois, le bord opposé à plus de deux ans. L'empire de 3737 n'occupe qu'une bulle autour du Soleil, dans le bras d'Orion.</p>
 <div class="bar">
  <div class="seg" role="group" aria-label="Vue">
   <button id="vN" aria-pressed="true">Voisinage solaire (3D)</button>
@@ -111,13 +111,14 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 
 <section class="band wrap">
 <h2>Les routes spatiales</h2>
-<p style="max-width:80ch;margin:0 0 12px">À 1 000 c, la physique ne trace aucune route : un vaisseau peut aller tout droit vers n'importe quelle étoile. Les routes naissent ailleurs, comme les routes maritimes de l'époque coloniale :</p>
+<p style="max-width:80ch;margin:0 0 12px">À un million de c, la physique ne trace aucune route : un vaisseau peut aller tout droit vers n'importe quelle étoile. Les routes naissent ailleurs, comme les routes maritimes de l'époque coloniale :</p>
 <ul class="notes" style="max-width:80ch;margin-bottom:16px">
 <li><b>Les balises</b> : on ne sort de distorsion en sécurité que vers un système qui en possède une. Le réseau des balises dessine les routes, et qui tient une balise tient un système.</li>
-<li><b>Les relais</b> : une sortie d'une heure entre deux bonds suffit en plein vide, mais les longues routes ont besoin de stations pour l'antimatière (1 % de charge perdue par bond), la relève des équipages exposés au rayonnement et le courrier. On les place dans des systèmes sans planète utile, comme Véga ou ζ Réticule.</li>
+<li><b>Les relais</b> : une bulle ne dépasse pas 114 al (une heure), puis le moteur se repose 24 heures. Sur les longues routes, on fait ce repos à un relais plutôt que dans le vide, et on y refait le point. Les relais servent aussi de dépôts d'antimatière (0,5 % de charge par bulle), de postes de relève et de bureaux de poste. On les place dans des systèmes sans planète utile, comme Véga ou ζ Réticule.</li>
 <li><b>Le contrôle</b> : chaque sortie émet une signature d'ondes gravitationnelles. Le Bureau des sauts enregistre tout vaisseau qui suit une route officielle. La contrebande sort loin des stations d'écoute, ou renonce au MG.</li>
 <li><b>Les stations orbitales</b> : chaque monde colonisé a la sienne, où les vaisseaux restent en orbite. Les grands vaisseaux ne se posent pas : on sort de distorsion à 0,1 UA, on rejoint la station en environ 6 jours au moteur à fusion, puis la navette descend. Les capitales (Teegarden b, Kepler-442b, Kepler-452b) ont de grandes stations, les confins de simples postes avancés.</li>
-<li><b>Les temps</b> sont calculés porte à porte, étape par étape : bonds, sorties d'une heure, environ 6 jours d'approche au moteur à fusion à chaque bout, deux fois 6 jours par escale planétaire et une heure par relais.</li>
+<li><b>Les temps</b> sont calculés porte à porte, étape par étape : bulles d'une heure au plus (114 al), 24 heures de repos du moteur entre deux bulles (y compris à un relais), environ 6 jours d'approche au moteur à fusion à chaque bout et deux fois 6 jours par escale planétaire. Jusqu'à 114 al, ce sont les approches qui font le voyage ; au-delà, les repos s'ajoutent, un jour par tranche de 114 al.</li>
+<li><b>La cryo</b> : entre le Centre (PC) et la zone extérieure (PE), équipages et passagers dorment en cryo pendant tout le trajet, car les bulles s'y cumulent et le trajet dure de 12,5 jours à 4 semaines. Chaque traversée coûte un cycle sur la dizaine qu'un corps supporte : on part vers les Confins, on en revient rarement.</li>
 </ul>
 <div class="scroll"><table class="stack" id="rtab"><thead><tr><th>Route</th><th>Type</th><th>Itinéraire</th><th style="text-align:right">Distance</th><th style="text-align:right">Trajet</th><th>Fréquence</th></tr></thead><tbody></tbody></table></div>
 <p class="small">Cliquer sur une route la met en valeur sur la carte et ouvre sa fiche. Les noms, les relais et les itinéraires ont été validés le 7 déc. 2026, tirés du dossier de droit (Carrera, CM01, système gelé de TRAPPIST-1). Les compagnies fondatrices, leurs blocs et la Foi de la Maintenance viennent du dossier <a target="_top" href="/docs/cultures.html">Cultures, langues et biologie des colonies</a>.</p>
@@ -125,7 +126,7 @@ td.n{text-align:right;white-space:nowrap}tr[data-k]{cursor:pointer}tr[data-k]:ho
 
 <section class="band wrap">
 <h2>Temps de trajet depuis la Terre</h2>
-<p class="small" style="max-width:80ch;margin:0 0 12px">En bulle : distance ÷ 1 000 c, décidé par Valentin. Porte à porte : des bonds de 24 h au plus (2,7 al), une sortie d'une heure entre deux bonds, puis environ 6 jours d'approche au moteur à fusion à chaque bout depuis la zone de sortie, à 0,1 UA du monde visé, à 0,02 g (une approche plus rapide dégagerait trop de chaleur), comme dans le dossier des vaisseaux. Il faut ajouter deux semaines de recharge pour un départ à froid. Message radio : le délai lumière, sans vaisseau. Cliquer sur une ligne ouvre sa fiche.</p>
+<p class="small" style="max-width:80ch;margin:0 0 12px">En bulle : distance ÷ 1 000 000 c, décidé par Valentin le 11 décembre. Porte à porte : des bulles d'une heure au plus (114 al) et 24 heures de repos du moteur entre deux bulles (décidé par Valentin le 11 décembre), puis environ 6 jours d'approche au moteur à fusion à chaque bout depuis la zone de sortie, à 0,1 UA du monde visé, à 0,02 g (une approche plus rapide dégagerait trop de chaleur), comme dans le dossier des vaisseaux. Il faut ajouter deux semaines de recharge pour un départ à froid. Message radio : le délai lumière, sans vaisseau. Cliquer sur une ligne ouvre sa fiche.</p>
 <div class="scroll"><table class="stack" id="tab"><thead><tr><th>Code</th><th>Monde</th><th>Zone</th><th style="text-align:right">Distance</th><th style="text-align:right">En bulle</th><th style="text-align:right">Porte à porte</th><th style="text-align:right">Bonds</th><th style="text-align:right">Message radio</th><th>Courrier [CHOIX]</th></tr></thead><tbody></tbody></table></div>
 </section>
 
@@ -214,12 +215,12 @@ const ZN={pc:'Centre',pi:'Intermédiaire',pe:'Extérieure'};
 const col=w=>getComputedStyle(document.documentElement).getPropertyValue('--'+w.zone).trim();
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const nf=(x,d=1)=>x.toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:0});
-function dur(days){if(days<1.5)return nf(days*24,0)+' h';if(days<60)return nf(days,days<10?1:0)+' jours';const m=days/30.44;if(m<24)return nf(m,m<10?1:0)+' mois';return nf(days/365.25,1)+' ans'}
-const HOP=1000/365.25; // al par bond de 24 h
+function dur(days){if(days*1440<90)return nf(Math.max(1,days*1440),0)+' min';if(days<1.5)return nf(days*24,0)+' h';if(days<60)return nf(days,days<10?1:0)+' jours';const m=days/30.44;if(m<24)return nf(m,m<10?1:0)+' mois';return nf(days/365.25,1)+' ans'}
+const HOP=1e6/(365.25*24); // al par bond d'une heure au plus (114 al), puis 24 h de repos du moteur
 const APP=6.3; // jours d'approche au moteur à fusion, 0,1 UA à 0,02 g
-const warpD=d=>d/1000*365.25, hops=d=>Math.max(1,Math.ceil(d/HOP)), legT=d=>warpD(d)+(hops(d)-1)/24; // jours : bulle + sorties d'1 h
+const warpD=d=>d/1e6*365.25, hops=d=>Math.max(1,Math.ceil(d/HOP-1e-9)), legT=d=>warpD(d)+(hops(d)-1); // jours : bulles + repos de 24 h
 const warp=w=>warpD(w.d), jumps=w=>hops(w.d), door=w=>legT(w.d)+2*APP;
-const mail=w=>w.d<=60?'1 départ par semaine':w.d<=150?'1 convoi par mois':w.d<1000?'2 à 4 convois par an':'1 galion par an';
+const mail=w=>w.d<=60?'plusieurs départs par semaine':w.d<=150?'1 départ par semaine':'1 convoi par mois';
 const REL=[['vega','Véga','Relais de Véga, étoile blanche (A0) de la Lyre',279.2346,38.7837,25.04],['zret','ζ Réticule','Relais de la Dorade, étoiles doubles semblables au Soleil',49.44,-62.575,39.3]].map(a=>({k:a[0],name:a[1],star:a[2],ra:a[3],dec:a[4],d:a[5],rel:1}));
 const SOL={k:'sol',name:'Terre',x:0,y:0,z:0,d:0};
 // [clé, nom, type, étapes, fréquence, rôle, extra jours, note]
@@ -228,7 +229,7 @@ const RT=[
 ['ronde','La Ronde du Centre','c',['sol','pc01','pc02','pc03','p0','sol'],'1 départ par semaine','Le cabotage du cœur de l\'empire : vivres, pièces, colons, passagers. Tout y est enregistré par le Bureau des sauts.',0,''],
 ['carbu','Route du carburant','c',['pe05','pc02','sol'],'1 convoi par mois','Deutérium et antimatière produits dans les cités des nuages de K2-18 b, monopole de CM01. K2-18 et Ross 128 sont dans la même direction du ciel : Ross 128 b sert d\'entrepôt.',0,'Qui tient cette route tient la recharge de tous les MG.'],
 ['dorade','Route de la Dorade','c',['pi06','zret','pe03','pe01','pe02'],'1 convoi par mois','La route de CM01 vers la zone extérieure : bétail et viande de PE01, minerai de PE02, batteries et machines à l\'aller. Elle passe par le relais de ζ Réticule.',0,'Escorte de compagnie, pas de flotte d\'État.'],
-['galion','Le Galion des Kepler','c',['sol','vega','pe06','pe07','pe08'],'1 galion par an','La seule liaison avec les mondes Kepler : courrier, colons, pièces rares. Près de 700 bonds, plusieurs relais d\'équipage, une dose de rayonnement qui limite chaque marin à quelques traversées.',0,'Dangereuse : 600 al sans balise entre Kepler-186 et Kepler-442.'],
+['galion','Le Galion des Kepler','c',['sol','vega','pe06','pe07','pe08'],'1 convoi par mois','La liaison avec les mondes Kepler : courrier, colons, pièces rares. Le nom date de l\'époque où le galion ne partait qu\'une fois par an. Équipage et passagers voyagent en cryo, et chaque traversée coûte un cycle.',0,'Les plus longues bulles de l\'empire : des heures de rayonnement entre Kepler-186 et Kepler-442.'],
 ['scorpion','Ligne du Scorpion','m',['sol','pi02','pi01'],'patrouille permanente','La flotte de la Terre surveille l\'équilibre de la terreur entre les deux PI01. Arsenal dans le système triple de Gliese 667, difficile à approcher, donc facile à défendre.',0,''],
 ['moratoire','Patrouille du moratoire','m',['pi06','pi03'],'patrouille permanente','Les puissances signataires gardent ensemble TRAPPIST-1, système gelé : on y garde ses bases, on n\'y exploite rien.',0,''],
 ['grise','Route grise','x',['pi03','pc03'],'clandestine','Glace et eau volées dans le système gelé, vendues au marché noir de Teegarden. Vaisseaux MG sans licence : ils sortent loin des stations d\'écoute, à plusieurs UA, et finissent au MI.',5,'Chaque sortie laisse une signature : la contrebande au MG reste risquée.'],
@@ -242,7 +243,7 @@ for(const r of RT){r.legs=[];r.D=0;r.T=0;r.H=0;
  for(let i=0;i<r.st.length-1;i++){const a=node(r.st[i]),b=node(r.st[i+1]),d=dist(a,b);let t;
   if(r.t==='i')t=d/0.25*365.25;else if(r.t==='e')t=1470*365.25;else{t=legT(d);r.H+=hops(d)}
   r.legs.push({a,b,d,t});r.D+=d;r.T+=t;
-  if(i<r.st.length-2)r.T+=node(r.st[i+1]).rel?1/24:2*APP;}
+  if(i<r.st.length-2)r.T+=node(r.st[i+1]).rel?1:2*APP;}
  if(r.t!=='i'&&r.t!=='e')r.T+=2*APP;r.T+=r.extra;}
 const fmtRA=r=>{const h=r/15,hh=Math.floor(h),mm=Math.floor((h-hh)*60);return hh+' h '+String(mm).padStart(2,'0')+' min'};
 const fmtDec=d=>(d<0?'−':'+')+nf(Math.abs(d),1)+'°';
@@ -358,12 +359,12 @@ function card(){const c=document.getElementById('card');
   <dl><dt>Distance</dt><dd>${nf(r.D,0)} al</dd><dt>Trajet</dt><dd>${dur(r.T)}${r.t==='i'?' (MI, 25 % de c)':r.t==='e'?' (2265 à 3735, fusion)':' porte à porte'}</dd>${r.H?`<dt>Bonds</dt><dd>${r.H} de 24 h</dd>`:''}<dt>Fréquence</dt><dd>${r.freq}</dd></dl>
   <ol class="small" style="padding-left:18px;margin:0 0 8px">${r.legs.map(l=>`<li>${rname(l.a)} → ${rname(l.b)} : ${nf(l.d,1)} al, ${dur(l.t)}</li>`).join('')}</ol>
   <p style="border-left:3px solid ${cl};padding-left:10px">${r.role}</p>${r.note?`<p class="small">${r.note}</p>`:''}`;return}
- if(REL.some(r=>r.k===sel)){const r=node(sel);c.innerHTML=`<h3>${r.name}</h3><div class="meta">${r.star}</div><dl><dt>Distance</dt><dd>${nf(r.d,1)} al</dd><dt>Position</dt><dd>AD ${fmtRA(r.ra)}, déc. ${fmtDec(r.dec)}</dd><dt>Porte à porte</dt><dd>${dur(legT(r.d)+1/24)}</dd></dl><p>Station relais [CHOIX], garée dans la zone de sortie : réserves d'antimatière, équipages de relève, vaisseaux postaux chargés. Pas de planète habitable.</p>`;return}
+ if(REL.some(r=>r.k===sel)){const r=node(sel);c.innerHTML=`<h3>${r.name}</h3><div class="meta">${r.star}</div><dl><dt>Distance</dt><dd>${nf(r.d,1)} al</dd><dt>Position</dt><dd>AD ${fmtRA(r.ra)}, déc. ${fmtDec(r.dec)}</dd><dt>Porte à porte</dt><dd>${dur(legT(r.d))}</dd></dl><p>Station relais [CHOIX], garée dans la zone de sortie : réserves d'antimatière, équipages de relève, vaisseaux postaux chargés. Pas de planète habitable.</p>`;return}
  if(sel==='sol'){c.innerHTML='<h3>Terre, système solaire</h3><div class="meta">Métropole · siège du Bureau des sauts et du Conseil des colonies</div><p>Centre de la carte. Le « Concert terrestre » de 3737 tient la légitimité juridique et les licences MG, mais l\'antimatière se produit ailleurs.</p><p class="small">Distance au centre galactique : 26 700 al.</p>';return}
  const w=by(sel),zc=w.fic?'var(--ch)':'var(--'+w.zone+')';
  c.innerHTML=`<h3>${w.code} · ${w.name}</h3><div class="meta">${w.star}</div><div style="margin-bottom:10px"><span class="tag" style="color:var(--${w.zone})">Zone ${ZN[w.zone]}</span>${w.fic?'<span class="tag" style="color:var(--ch)">[CHOIX]</span>':''}</div>
  <dl>${FND[w.k]?`<dt>Fondé en</dt><dd>${FND[w.k][0]}, par ${/^Quatre/.test(FND[w.k][1])?'quatre compagnies rivales':'la '+FND[w.k][1].replace(/^Compagnie/,'compagnie')}</dd><dt>Bloc</dt><dd>${FND[w.k][2]}</dd><dt>En 3737</dt><dd>${FND[w.k][3]}</dd><dt>Langue</dt><dd>${FND[w.k][4]}</dd>`:''}${FOI[w.k]?`<dt>Foi</dt><dd>Foi de la Maintenance, ${FOI[w.k]}</dd>`:''}<dt>Distance</dt><dd>${nf(w.d,1)} al</dd><dt>Position</dt><dd>AD ${fmtRA(w.ra)}, déc. ${fmtDec(w.dec)}</dd><dt>Galactique</dt><dd>l ${nf(w.l,1)}°, b ${fmtDec(w.b)}</dd><dt>Gravité</dt><dd>${w.g}</dd>
- <dt>Distorsion</dt><dd>${dur(warp(w))}</dd><dt>Porte à porte</dt><dd>${dur(door(w))} (${jumps(w)} bond${jumps(w)>1?'s':''})</dd><dt>Message radio</dt><dd>${nf(w.d,w.d<20?1:0)} ans</dd><dt>Courrier</dt><dd>${mail(w)}</dd>${w.st?`<dt>Station</dt><dd>${STN[w.st]}${w.elev?', '+w.elev.charAt(0).toLowerCase()+w.elev.slice(1):''}</dd>`:''}</dl>
+ <dt>Distorsion</dt><dd>${dur(warp(w))}</dd><dt>Porte à porte</dt><dd>${dur(door(w))} (${jumps(w)} bond${jumps(w)>1?'s':''})</dd><dt>Message radio</dt><dd>${nf(w.d,w.d<20?1:0)} ans</dd><dt>Courrier</dt><dd>${mail(w)}</dd>${w.code&&w.code.startsWith('PE')?'<dt>Depuis le Centre</dt><dd>en cryo (un cycle)</dd>':''}${w.st?`<dt>Station</dt><dd>${STN[w.st]}${w.elev?', '+w.elev.charAt(0).toLowerCase()+w.elev.slice(1):''}</dd>`:''}</dl>
  <p style="border-left:3px solid ${zc};padding-left:10px">${w.note}</p>${w.k==='pe01'||w.k==='pe02'?'<p class="small">Talpampa et Antapacha tournent autour de la même étoile : quelques semaines de MI de l\'une à l\'autre.</p>':''}`}
 function table(){document.querySelector('#tab tbody').innerHTML=W.map(w=>`<tr data-k="${w.k}"><td style="color:${w.fic?'var(--ch)':'var(--'+w.zone+')'};font-weight:600">${w.code}</td><td>${w.name}${w.fic?' <span class="ch">[CHOIX]</span>':''}</td><td>${ZN[w.zone]}</td><td class="n">${nf(w.d,1)} al</td><td class="n">${dur(warp(w))}</td><td class="n">${dur(door(w))}</td><td class="n">${jumps(w)}</td><td class="n">${nf(w.d,w.d<20?1:0)} ans</td><td>${mail(w)}</td></tr>`).join('')}
 function pick(k){sel=k;selR=null;card();draw();marks()}
