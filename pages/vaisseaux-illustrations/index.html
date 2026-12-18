@@ -46,6 +46,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:500}
 .note{color:var(--soft);font-size:14px;margin-top:18px}
 svg text{font-family:Barlow,sans-serif;font-size:13px;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 @media(max-width:760px){.card{grid-template-columns:minmax(0,1fr)}.facts{border-right:0;border-bottom:1px solid rgba(220,232,255,.25)}.view{border-left:0}}
+.vtabs{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 6px}.vtabs button{font:inherit;font-size:12.5px;padding:4px 8px;min-height:32px;background:transparent;color:var(--soft);border:1px solid rgba(220,232,255,.35);cursor:pointer}.vtabs button[aria-selected=true]{background:#eef2fb;color:#0d2f72;border-color:#eef2fb}.vtxt{font-size:14px;margin:0 0 8px}.vtxt small{display:block;color:var(--soft);margin-top:3px}
 </style>
 </head>
 <body>
@@ -221,9 +222,38 @@ const ringv=sh=>(W,H)=>{const rr=sh.ring,ext=rr+1.6,s=Math.min((W-330)/(2*ext),(
  const tx=cx+ext*s+34,L=sh.ringTxt?sh.ringTxt.map((t,k)=>[t,k?1:""]):[["Anneaux gonflables : 30 m de diamètre, tube de 2,2 m, 5,5 tr/min, 0,5 g",""],["Anneau avant : 4 cabines, douche ; anneau arrière (caché derrière,",1],["sens inverse) : carré, salle d'exercice, infirmerie",1],["Coque fixe, en apesanteur : poste de pilotage, 4 caissons de cryo,",1],["sas, soute ; on passe dans un anneau par un rayon-échelle",1],["Pointillés bleus : la bulle de 15 m ; pour le saut, les anneaux",1],["se dégonflent dans leurs colliers (pointillés blancs)",1],["Pas de radiateurs sur la coque : ailettes du mât seulement",1]];
  L.forEach(([t,soft],k)=>{o+=`<text x="${f(tx)}" y="${40+k*20}"${soft?' fill="var(--soft)"':""}>${t}</text>`});
  return o+bar(16,H-14,s,W*.25)};
-document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":sh.ring?(sh.canopy?"Anneaux gonflables à 0,5 g ; verrière de prestige":"Anneaux gonflables à 0,5 g + 0,1 g en approche"):sh.am?"Centrifugeuse + 0,1 g en approche":`Centrifugeuse ; fusion à ${sh.thr} g`}</span><p>${sh.txt}</p><dl>
-<dt>Catégorie</dt><dd>${sh.cat}</dd><dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b?sh.b+" m":"aucune (pas de MG)"}</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd>${sh.ver?`<dt>Versions</dt><dd>${sh.ver}</dd>`:""}<dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
+const VARS={
+navette:[["Navette de ligne","15 passagers et 3 d'équipage, sièges et soute à bagages (modèle de base).",{}],
+ ["Navette de débarquement","Blindage en céramique, pas de hublots, leurres et un laser de défense : elle pose une section de fusiliers sur un monde hostile.",{arm:1,noWin:1,mass:"environ 230 t",crew:"2 pilotes + 12 fusiliers en armure"}],
+ ["Navette privée","Salon, 4 cabines et un bar : la voiture de maître des riches d'un système.",{crew:"2 pilotes + 6 invités"}],
+ ["Navette cargo","La cabine devient une soute : 40 t de fret de plus. Existe aussi en ambulance.",{noWin:1,crew:"2 pilotes"}]],
+estafette:[["Estafette postale","Poste express et plis de l'État (modèle de base).",{}],
+ ["Éclaireur","Capteurs passifs et 2 t d'azote liquide pour rester froid, donc presque invisible en infrarouge ; sort de bulle à 0,1 UA, sans couloir déclaré.",{arm:1}],
+ ["Estafette de maître","Monoplace de luxe pour qui voyage seul et vite.",{}],
+ ["Estafette médicale","Caisson réfrigéré pour sérums, greffons et échantillons urgents.",{}]],
+chasseur:[["Courrier rapide (série)","4 couchettes, soute de 25 t, anneaux à 0,5 g (modèle de base).",{}],
+ ["Chasseur d'escorte","Laser de défense sur le dos et deux nacelles de missiles. La soute est pleine de munitions et d'eau de combat, vaporisée pour évacuer la chaleur. Une centrifugeuse remplace les anneaux, trop fragiles sous le feu.",{ring:0,cf:1.8,ca:1,arm:1,crew:"2 pilotes",mass:"environ 130 t",grav:"centrifugeuse de 1,8 m (1 g aux pieds) ; 0,1 g de poussée en approche"}],
+ ["Navette protocolaire (le Proscrit)","Le « jet privé » des États : coque en titane, verrière de prestige (seule exception aux postes aveugles), anneaux luxueux, environ six fois le prix d'un courrier. Le Proscrit, vaisseau de Lucan, en est une, déclassée et rachetée.",{canopy:1,mass:"environ 155 t prêt à partir",crew:"1 pilote suffit ; 4 passagers, 4 caissons de cryo"}],
+ ["Patrouilleur des douanes","Laser de semonce, scanners de soute, cellule pour deux prévenus. Les contrebandiers ont leur version à eux, à soute cachée.",{arm:1}]],
+commerce:[["Cargo","2 500 t de conteneurs (modèle de base).",{}],
+ ["Paquebot","Modules aménagés en cabines et salles communes ; soute réduite à 500 t.",{crew:"30 d'équipage + ~150 passagers éveillés dans le Centre, ou ~600 en cryo vers la zone extérieure"}],
+ ["Transport de troupes et ravitailleur","400 fusiliers en cryo, ou le carburant et les munitions d'une escadre ; lasers de défense.",{arm:1,crew:"40 + 400 fusiliers en cryo"}],
+ ["Yacht stellaire","Modules en appartements, jardin sous lumière artificielle, bois et pierre que le Centre réserve au prestige.",{crew:"30 d'équipage + 10 à 20 invités"}],
+ ["Citerne","Réservoirs de deutérium-hélium 3 et d'eau pour ravitailler stations et escadres.",{}]],
+guerre:[["Croiseur","Le navire de ligne (modèle de base).",{}],
+ ["Escorteur de convoi","Plus de lasers de défense, moins de missiles : il protège les cargos.",{arm:1}],
+ ["Porte-chasseurs","Un hangar dans le tambour pour 4 chasseurs d'escorte, qui sortent par l'avant.",{}],
+ ["Transport d'État blindé","Ambassades, trésor, prisonniers de marque.",{}],
+ ["Navire-hôpital","Blocs opératoires, 200 lits, caissons de cryo d'urgence ; marqué et, en principe, épargné.",{crew:"200 (120 soignants)"}]],
+amiral:[["Arche coloniale","1 600 éveillés et jusqu'à 20 000 colons en cryo, avec l'outillage pour fonder une colonie (modèle de base).",{}],
+ ["Vaisseau amiral","État-major de flotte, 800 fusiliers, hangars de chasseurs.",{arm:1}],
+ ["Palais volant","La cour d'un vice-roi, ou le siège d'une compagnie à charte.",{}],
+ ["Arche-chantier","Atelier volant qui assemble les stations orbitales.",{}]]};
+const vHTML=(id,k)=>{const x=VARS[id][k],o=x[2];return `<b>${x[0]}.</b> ${x[1]}${o.crew||o.mass?`<small>${o.crew?"Équipage : "+o.crew:""}${o.crew&&o.mass?" · ":""}${o.mass?"Masse : "+o.mass:""}</small>`:""}`};
+document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":sh.ring?(sh.canopy?"Anneaux gonflables à 0,5 g ; verrière de prestige":"Anneaux gonflables à 0,5 g + 0,1 g en approche"):sh.am?"Centrifugeuse + 0,1 g en approche":`Centrifugeuse ; fusion à ${sh.thr} g`}</span><p>${sh.txt}</p>${VARS[sh.id]?`<div class="vtabs" role="tablist" aria-label="Versions" data-id="${sh.id}">${VARS[sh.id].map((x,k)=>`<button type="button" role="tab" data-v="${k}" aria-selected="${k===0}">${x[0]}</button>`).join("")}</div><p class="vtxt" id="${sh.id}-v">${vHTML(sh.id,0)}</p>`:""}<dl>
+<dt>Catégorie</dt><dd>${sh.cat}</dd><dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b?sh.b+" m":"aucune (pas de MG)"}</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd>${sh.ver&&!VARS[sh.id]?`<dt>Versions</dt><dd>${sh.ver}</dd>`:""}<dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
 <div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"}${sh.b?" dans sa bulle":""}</h4><div class="fig" id="${sh.id}-p"></div></div>${sh.drum||sh.ring||!sh.am||sh.hr?`<div class="view wide"><h4>${sh.ring?(sh.ringTxt?"En croisière, vue de face : anneaux gonflés":"Le Proscrit en croisière, vue de face : anneaux gonflés"):sh.drum?"En approche, radiateurs déployés (vue de dessus)":sh.hr?"Radiateurs à bâbord et à tribord, déployés en poussée (vue de dessus)":"En poussée, radiateurs déployés (vue de dessus)"}</h4><div class="fig" id="${sh.id}-r"></div></div>`:""}${sh.am?`<div class="view wide"><h4>${sh.hr?"En approche, mât déployé (vue de dessus ; radiateurs de coque non dessinés)":"En approche, mât déployé : seuls radiateurs du vaisseau (vue de dessus)"}</h4><div class="fig" id="${sh.id}-t"></div></div>`:""}${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
+document.addEventListener("click",e=>{const b=e.target.closest(".vtabs button");if(!b)return;const t=b.parentNode,id=t.dataset.id;[...t.children].forEach(c=>c.setAttribute("aria-selected",c===b));document.getElementById(id+"-v").innerHTML=vHTML(id,+b.dataset.v)});
 ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));if(sh.drum||sh.ring||!sh.am||sh.hr)fig(document.getElementById(sh.id+"-r"),sh.ring?ringv(sh):radv(sh));if(sh.am)fig(document.getElementById(sh.id+"-t"),thrv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
 
 document.getElementById("legend").innerHTML=ships.map((sh,i)=>`<li><b>${i+1}</b>${sh.n} (${sh.drum?"tambour de "+sh.L:sh.L} m)</li>`).join("");
