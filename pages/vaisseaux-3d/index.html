@@ -22,6 +22,7 @@ header{padding:12px max(16px,3vw) 10px;border-bottom:1px solid var(--line);backg
 h1{font:700 clamp(24px,3vw,34px)/1.05 "Barlow Condensed",sans-serif;margin:0 0 8px}
 .pick{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .pick button{flex:none;font:600 15px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:9px 14px;min-height:44px;cursor:pointer}
+.pick.sub{margin-top:6px}.pick.sub button{font-size:13px;padding:6px 10px;min-height:36px;color:var(--soft)}.pick.sub:empty{display:none}
 .pick button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pick button:focus-visible,.tog input:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
 #stage{position:relative}
@@ -48,7 +49,7 @@ dt{color:var(--soft)}dd{margin:0}
 <div id="app">
 <header>
 <h1>Vaisseaux et station, en 3D</h1>
-<div class="pick" id="pick" role="group" aria-label="Choisir un modèle"></div>
+<div class="pick" id="pick" role="group" aria-label="Choisir un modèle"></div><div class="pick sub" id="vpick" role="group" aria-label="Choisir une version"></div>
 </header>
 <div class="body">
 <div id="stage">
@@ -81,6 +82,34 @@ const M=[
 const R=224,W2=2*Math.PI/60*2; // 2 tr/min en rad/s
 const pick=document.getElementById("pick"),panel=document.getElementById("panel"),stage=document.getElementById("stage");
 pick.innerHTML=M.map((m,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===4}">${m.n}</button>`).join("");
+const VARS={
+navette:[["Navette de ligne","15 passagers et 3 d'équipage, sièges et soute à bagages (modèle de base).",{}],
+ ["Navette de débarquement","Blindage en céramique, pas de hublots, leurres et un laser de défense : elle pose une section de fusiliers sur un monde hostile.",{arm:1,noWin:1,mass:"environ 230 t",crew:"2 pilotes + 12 fusiliers en armure"}],
+ ["Navette privée","Salon, 4 cabines et un bar : la voiture de maître des riches d'un système.",{crew:"2 pilotes + 6 invités"}],
+ ["Navette cargo","La cabine devient une soute : 40 t de fret de plus. Existe aussi en ambulance.",{noWin:1,crew:"2 pilotes"}]],
+estafette:[["Estafette postale","Poste express et plis de l'État (modèle de base).",{}],
+ ["Éclaireur","Capteurs passifs et 2 t d'azote liquide pour rester froid, donc presque invisible en infrarouge ; sort de bulle à 0,1 UA, sans couloir déclaré.",{arm:1}],
+ ["Estafette de maître","Monoplace de luxe pour qui voyage seul et vite.",{}],
+ ["Estafette médicale","Caisson réfrigéré pour sérums, greffons et échantillons urgents.",{}]],
+chasseur:[["Courrier rapide (série)","4 couchettes, soute de 25 t, anneaux à 0,5 g (modèle de base).",{}],
+ ["Chasseur d'escorte","Laser de défense sur le dos et deux nacelles de missiles. La soute est pleine de munitions et d'eau de combat, vaporisée pour évacuer la chaleur. Une centrifugeuse remplace les anneaux, trop fragiles sous le feu.",{ring:0,cf:1.8,ca:1,arm:1,crew:"2 pilotes",mass:"environ 130 t",grav:"centrifugeuse de 1,8 m (1 g aux pieds) ; 0,1 g de poussée en approche"}],
+ ["Navette protocolaire (le Proscrit)","Le « jet privé » des États : coque en titane, verrière de prestige (seule exception aux postes aveugles), anneaux luxueux, environ six fois le prix d'un courrier. Le Proscrit, vaisseau de Lucan, en est une, déclassée et rachetée.",{canopy:1,mass:"environ 155 t prêt à partir",crew:"1 pilote suffit ; 4 passagers, 4 caissons de cryo"}],
+ ["Patrouilleur des douanes","Laser de semonce, scanners de soute, cellule pour deux prévenus. Les contrebandiers ont leur version à eux, à soute cachée.",{arm:1}]],
+commerce:[["Cargo","2 500 t de conteneurs (modèle de base).",{}],
+ ["Paquebot","Modules aménagés en cabines et salles communes ; soute réduite à 500 t.",{crew:"30 d'équipage + ~150 passagers éveillés dans le Centre, ou ~600 en cryo vers la zone extérieure"}],
+ ["Transport de troupes et ravitailleur","400 fusiliers en cryo, ou le carburant et les munitions d'une escadre ; lasers de défense.",{arm:1,crew:"40 + 400 fusiliers en cryo"}],
+ ["Yacht stellaire","Modules en appartements, jardin sous lumière artificielle, bois et pierre que le Centre réserve au prestige.",{crew:"30 d'équipage + 10 à 20 invités"}],
+ ["Citerne","Réservoirs de deutérium-hélium 3 et d'eau pour ravitailler stations et escadres.",{}]],
+guerre:[["Croiseur","Le navire de ligne (modèle de base).",{}],
+ ["Escorteur de convoi","Plus de lasers de défense, moins de missiles : il protège les cargos.",{arm:1}],
+ ["Porte-chasseurs","Un hangar dans le tambour pour 4 chasseurs d'escorte, qui sortent par l'avant.",{}],
+ ["Transport d'État blindé","Ambassades, trésor, prisonniers de marque.",{}],
+ ["Navire-hôpital","Blocs opératoires, 200 lits, caissons de cryo d'urgence ; marqué et, en principe, épargné.",{crew:"200 (120 soignants)"}]],
+amiral:[["Arche coloniale","1 600 éveillés et jusqu'à 20 000 colons en cryo, avec l'outillage pour fonder une colonie (modèle de base).",{}],
+ ["Vaisseau amiral","État-major de flotte, 800 fusiliers, hangars de chasseurs.",{arm:1}],
+ ["Palais volant","La cour d'un vice-roi, ou le siège d'une compagnie à charte.",{}],
+ ["Arche-chantier","Atelier volant qui assemble les stations orbitales.",{}]]};
+let curI=0,curV=0;
 const opt={bubble:true,rad:true,mods:true,spin:true,labels:false,jump:false,cf:true,ins:false};let tail=null,fold=null,boom=null,ringF=null,drops=null;
 if(!window.THREE){document.getElementById("load").textContent="Le moteur 3D n'a pas pu se charger.";}
 else{
@@ -164,13 +193,59 @@ function loft(m){const N=80,K=48,n=2.6,pos=[],idx=[],uv=[];
  const c0=sec(m,.001),ci=pos.length/3;pos.push(0,(c0.yt+c0.yb)/2,c0.z);uv.push(.5,0);for(let k=0;k<K;k++)idx.push(ci,k+1,k);
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pos,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 function at(m,x,side){const c=sec(m,x);return side==="top"?new THREE.Vector3(0,c.yt,c.z):side==="bot"?new THREE.Vector3(0,c.yb,c.z):new THREE.Vector3(side*c.w*.97,(c.yt+c.yb)/2,c.z)}
+
+const IM={floor:new THREE.MeshStandardMaterial({color:0x2a313d,metalness:.6,roughness:.5}),panel:new THREE.MeshStandardMaterial({color:0xc9d1dc,metalness:.3,roughness:.5}),
+ metal:new THREE.MeshStandardMaterial({color:0x9aa6b8,metalness:.8,roughness:.3}),dark:new THREE.MeshStandardMaterial({color:0x1b2029,metalness:.5,roughness:.6}),
+ seat:new THREE.MeshStandardMaterial({color:0x34507a,roughness:.8}),screen:new THREE.MeshStandardMaterial({color:0x0b2a3a,emissive:0x38c8ff,emissiveIntensity:1.2}),
+ lamp:new THREE.MeshBasicMaterial({color:0xfff1d0}),glass:new THREE.MeshStandardMaterial({color:0x7fe6ff,emissive:0x2ab8e0,emissiveIntensity:.8,transparent:true,opacity:.6,roughness:.1}),
+ frost:new THREE.MeshStandardMaterial({color:0xe8f6ff,roughness:.3,metalness:.2}),violet:new THREE.MeshStandardMaterial({color:0x2a1450,emissive:0xa060ff,emissiveIntensity:1.4}),
+ core:new THREE.MeshBasicMaterial({color:0xff7bff}),fire:new THREE.MeshStandardMaterial({color:0x3a1206,emissive:0xff6a2a,emissiveIntensity:1.5}),copper:new THREE.MeshStandardMaterial({color:0xb5703f,metalness:.85,roughness:.35}),
+ cont:[0xd9822b,0x4f6d8a,0x6f8f4e,0xb54a3a,0xc9b458].map(c=>new THREE.MeshStandardMaterial({color:c,metalness:.4,roughness:.55})),green:new THREE.MeshStandardMaterial({color:0x2f6b4f,roughness:.6}),
+ bunk:new THREE.MeshStandardMaterial({color:0x8fa2c7,roughness:.8}),hull:new THREE.MeshStandardMaterial({color:0x5b6678,metalness:.6,roughness:.45})};
+function furnish(G,lab,w,h,d,col){const B=(sx,sy,sz,mt,x,y,z,rx)=>{const o=mesh(new THREE.BoxGeometry(sx,sy,sz),mt);o.position.set(x,y,z);if(rx)o.rotation.x=rx;G.add(o);return o};
+ const C=(r,l,mt,x,y,z,ax)=>{const o=mesh(new THREE.CylinderGeometry(r,r,l,20),mt);o.position.set(x,y,z);if(ax==="z")o.rotation.x=Math.PI/2;if(ax==="x")o.rotation.z=Math.PI/2;G.add(o);return o};
+ const fy=-h/2,s=Math.min(1,h/2.1);B(w*.97,.05,d*.97,IM.floor,0,fy+.025,0);
+ const lamp=()=>{for(let z=-d*.3;z<=d*.31;z+=Math.max(.8,d*.3))B(Math.min(.5,w*.3),.03,.12,IM.lamp,0,h/2-.03,z)};
+ const seat=(x,z,k=1,face=1)=>{const g=s*k;B(.5*g,.1*g,.5*g,IM.seat,x,fy+.45*g,z);B(.5*g,.65*g,.1*g,IM.seat,x,fy+.8*g,z-face*.24*g,-face*.15);B(.08*g,.4*g,.08*g,IM.dark,x,fy+.22*g,z)};
+ const pod=(x,len,r)=>{C(r,len,IM.frost,x,fy+r+.15,0,"z");[-1,1].forEach(k=>{const sp=mesh(new THREE.SphereGeometry(r,16,10),IM.frost);sp.position.set(x,fy+r+.15,k*len/2);G.add(sp)});
+  const lid=mesh(new THREE.CylinderGeometry(r*1.02,r*1.02,len*.8,16,1,true,-Math.PI/2.6,Math.PI/1.3),IM.glass);lid.rotation.x=Math.PI/2;lid.rotation.y=0;lid.position.set(x,fy+r+.17,0);lid.rotation.z=Math.PI;G.add(lid);
+  B(r*1.4,.12,len*.9,IM.dark,x,fy+.08,0);B(.06,.18,.12,IM.screen,x+r*1.05,fy+r+.15,len*.3)};
+ if(/^Poste|Poste du pilote/.test(lab)){const one=/pilote et/.test(lab),n=one?1:/3 si/.test(lab)?3:2;B(w*.85,h*.28,d*.18,IM.dark,0,fy+h*.14,d*.36);
+  for(let k=0;k<(n===1?1:3);k++)B(Math.min(.7,w*.25),h*.22,.03,IM.screen,(k-(n===1?0:1))*w*.28,fy+h*.48,d*.3,-.25);
+  for(let k=0;k<n;k++)seat((k-(n-1)/2)*Math.min(.9,w*.3),d*.05);B(w*.95,h*.9,.04,IM.panel,0,0,-d*.48);lamp();if(one)pod(-w*.25,Math.min(d*.5,1.9),Math.min(.3,h*.18))}
+ else if(/cryo/.test(lab)){const r=Math.min(w*.2,h*.25,.38),len=Math.min(d*.85,2.1);[-1,1].forEach(k=>pod(k*w*.24,len,r));lamp()}
+ else if(/Couchettes/.test(lab)){[-1,1].forEach(k=>{[0,1].forEach(l=>{B(w*.4,.12,Math.min(2,d*.9),IM.bunk,k*w*.27,fy+.35+l*h*.42,0);B(w*.42,.04,Math.min(2,d*.9),IM.dark,k*w*.27,fy+.28+l*h*.42,0)})});B(w*.12,h*.85,d*.5,IM.panel,0,0,0)}
+ else if(/Sas/.test(lab)){const r=Math.min(w,h)*.42;const t=mesh(new THREE.CylinderGeometry(r,r,d*.9,20,1,true),IM.metal);t.material=IM.metal;t.rotation.x=Math.PI/2;G.add(t);
+  [-1,1].forEach(k=>{const ring=mesh(new THREE.TorusGeometry(r,.06,8,24),IM.dark);ring.position.z=k*d*.45;G.add(ring)});const hd=mesh(new THREE.CylinderGeometry(r*.6,r*.6,.08,20),IM.panel);hd.rotation.z=Math.PI/2;hd.position.x=-w*.48;G.add(hd)}
+ else if(/[Ss]oute/.test(lab)){const cw=1.15,nx=Math.max(1,Math.floor(w/1.3)),nz=Math.max(1,Math.floor(d/1.3)),ny=h>2.2?2:1,sc=Math.min(1,w/1.4,h/1.1);let q=0;
+  for(let a=0;a<nx;a++)for(let b=0;b<nz;b++)for(let c=0;c<ny;c++){if((a+b+c)%5===4)continue;const ch=cw*.9*sc;B(cw*sc,ch,cw*sc,IM.cont[(q++)%5],(a-(nx-1)/2)*1.3*sc,fy+.05+ch/2+c*ch*1.05,(b-(nz-1)/2)*1.3*sc)}}
+ else if(/drones/.test(lab)){B(w*.8,.08,d*.25,IM.panel,0,fy+.8*s,-d*.3);B(w*.8,.75*s,.06,IM.dark,0,fy+.4*s,-d*.3);
+  for(let k=0;k<4;k++){const x=((k%2)-.5)*w*.45,z=(Math.floor(k/2)-.2)*d*.35,y=fy+.25;B(.38,.12,.38,IM.dark,x,y,z);[[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([a,b])=>{C(.11,.02,IM.metal,x+a*.24,y+.08,z+b*.24);B(.2,.03,.03,IM.metal,x+a*.12,y+.04,z+b*.12)});B(.06,.04,.06,IM.screen,x,y+.08,z)}}
+ else if(/Joint tournant/.test(lab)){const r=Math.min(w,h)*.3;C(r*.6,h*.9,IM.metal,0,0,0);const t=mesh(new THREE.TorusGeometry(r,.1,10,28),IM.copper);t.rotation.x=Math.PI/2;t.position.y=h*.35;G.add(t);const t2=t.clone();t2.position.y=-h*.1;G.add(t2);B(r*1.3,.04,r*1.3,IM.screen,0,fy+.06,0)}
+ else if(/Réservoirs/.test(lab)){const n=w>3?3:2,r=Math.min(w/(n*2.2),h/2.3),len=d*.8;for(let k=0;k<n;k++){const x=(k-(n-1)/2)*w/n;C(r,len,IM.metal,x,fy+r+.08,0,"z");[-1,1].forEach(q=>{const sp=mesh(new THREE.SphereGeometry(r,18,10),IM.metal);sp.scale.z=.5;sp.position.set(x,fy+r+.08,q*len/2);G.add(sp)});
+   for(let b=-1;b<=1;b++){const band=mesh(new THREE.TorusGeometry(r*1.01,.04,6,24),IM.dark);band.position.set(x,fy+r+.08,b*len*.32);G.add(band)}}
+  C(.05,w*.9,IM.copper,0,fy+r*2+.15,len*.3,"x")}
+ else if(/MG/.test(lab)){const r=Math.min(w,h)*.38;[1,.75,.5].forEach((k,i)=>{const t=mesh(new THREE.TorusGeometry(r*k,.05+.02*i,8,40),IM.violet);t.rotation.y=i*.6;t.rotation.x=i*.4;G.add(t)});
+  const cs=mesh(new THREE.SphereGeometry(r*.12,16,10),IM.core);G.add(cs);for(let k=0;k<6;k++){const a=k/6*6.283;B(.18,.18,.18,IM.copper,Math.cos(a)*r*.3,Math.sin(a)*r*.3,0)}B(w*.9,.1,d*.9,IM.dark,0,fy+.06,0)}
+ else if(/Réacteur/.test(lab)){const r=Math.min(w,h)*.3;const t=mesh(new THREE.TorusGeometry(r,r*.42,14,32),IM.hull);G.add(t);const tg=mesh(new THREE.TorusGeometry(r,r*.18,10,32),IM.fire);G.add(tg);
+  for(let k=0;k<10;k++){const a=k/10*6.283,cl=mesh(new THREE.TorusGeometry(r*.48,.06,6,16),IM.copper);cl.position.set(Math.cos(a)*r,Math.sin(a)*r,0);cl.rotation.x=Math.PI/2;cl.rotation.y=-a;cl.lookAt(G.position);G.add(cl)}
+  C(r*.25,d*.9,IM.metal,0,0,0,"z")}
+ else if(/mât/.test(lab)){const lt=mesh(new THREE.BoxGeometry(w*.7,h*.7,d*.8),new THREE.MeshStandardMaterial({color:0x9aa6b8,wireframe:true}));G.add(lt)}
+ else if(/Cabine des passagers/.test(lab)){const rows=Math.floor(d/.95);for(let r=0;r<rows;r++){const z=d/2-.6-r*.95;[-1.5,-.5,.5,1.5].forEach(c=>seat(c*Math.min(.62,w*.2)+(c>0?.15:-.15),z,.9,-1))}lamp()}
+ else if(/Office/.test(lab)){B(w*.3,h*.45,d*.8,IM.panel,-w*.3,fy+h*.225,0);B(w*.32,.05,d*.82,IM.dark,-w*.3,fy+h*.46,0);B(w*.25,h*.85,d*.3,IM.panel,w*.3,0,d*.25);B(.05,.3,.3,IM.screen,-w*.14,fy+h*.6,0)}
+ else if(/centrifuge/.test(lab)){const r=Math.min(w,h)*.42;const dk=mesh(new THREE.CylinderGeometry(r,r,.06,28),IM.metal);dk.rotation.x=Math.PI/2;G.add(dk);seat(0,0,.8)}
+ else{const n=Math.max(2,Math.floor(w/.6));for(let k=0;k<n;k++)B(.45,.35,.45,IM.cont[k%5],(k-(n-1)/2)*.55,fy+.2,0)}}
 function small(m){const g=new THREE.Group();T="Coque (plaques de blindage)";g.add(hullRef=mesh(loft(m),hullMat(Math.max(2,Math.round((m.W+m.H)*.45)),Math.max(2,Math.round(m.L/3)))));const L=m.L,H=m.H;
- inner=null;if(m.ins){inner=new THREE.Group();m.ins.forEach(([x0,x1,yc,hf,wf,xo,lab,col])=>{const c=sec(m,(x0+x1)/2),hh=(c.yt-c.yb),mt=new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.6,depthWrite:false});
-  T=lab;const b=mesh(new THREE.BoxGeometry(c.w*2*wf,hh*hf,(x1-x0)*L*.96),mt);b.position.set(xo*c.w,(c.yt+c.yb)/2+yc*hh/2,((x0+x1)/2-.5)*L);b.userData.ns=1;inner.add(b);
-  const e=new THREE.LineSegments(new THREE.EdgesGeometry(b.geometry),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.5}));e.position.copy(b.position);inner.add(e)});g.add(inner);}
+ inner=null;if(m.ins){inner=new THREE.Group();m.ins.forEach(([x0,x1,yc,hf,wf,xo,lab,col])=>{const c=sec(m,(x0+x1)/2),hh=(c.yt-c.yb),w=c.w*2*wf,h=hh*hf,d=(x1-x0)*L*.96;
+  const rg=new THREE.Group();rg.position.set(xo*c.w,(c.yt+c.yb)/2+yc*hh/2,((x0+x1)/2-.5)*L);inner.add(rg);T=lab;
+  const vol=mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.07,depthWrite:false}));rg.add(vol);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(vol.geometry),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:.55}));rg.add(e);
+  furnish(rg,lab,w,h,d,col)});inner.traverse(o=>{o.userData.ns=1});g.add(inner);}
  const put=(geo,mat,p,sx)=>{const o=mesh(geo,mat);o.position.copy(p);if(sx)o.scale.set(...sx);g.add(o);return o};
  // verrière
- if(m.canopy){T="Verrière de prestige (seule exception aux postes aveugles)";const c=sec(m,.78),v=mesh(new THREE.SphereGeometry(1,24,12,0,6.283,0,Math.PI/2),cano);v.scale.set(c.w*.55,H*.18,L*.12);v.position.set(0,c.yt-.05,c.z);g.add(v)}
+ if(m.arm){T="Tourelle laser de défense (rentrée pour le saut)";{const p=at(m,.55,"top"),t=new THREE.Group();t.add(mesh(new THREE.SphereGeometry(m.W*.07,16,8,0,6.283,0,Math.PI/2),dark));const br=mesh(new THREE.CylinderGeometry(m.W*.012,m.W*.012,m.W*.2,8),dark);br.rotation.x=Math.PI/2;br.position.set(0,m.W*.035,m.W*.1);t.add(br);t.position.copy(p);g.add(t)}
+ T="Nacelle de missiles (éjectés à froid, puis allumés à distance)";[-1,1].forEach(sd=>{const p=at(m,.45,sd);p.x+=sd*m.W*.05;const o=put(new THREE.BoxGeometry(m.W*.08,m.H*.18,m.L*.22),dark,p);for(let j=0;j<3;j++){const tb=mesh(new THREE.CircleGeometry(m.H*.035,12),new THREE.MeshBasicMaterial({color:0xef4444}));tb.position.set((j-1)*m.W*.022,0,m.L*.111);o.add(tb)}})}
+if(m.canopy){T="Verrière de prestige (seule exception aux postes aveugles)";const c=sec(m,.78),v=mesh(new THREE.SphereGeometry(1,24,12,0,6.283,0,Math.PI/2),cano);v.scale.set(c.w*.55,H*.18,L*.12);v.position.set(0,c.yt-.05,c.z);g.add(v)}
  // pas de verrière : poste de pilotage aveugle au cœur de la coque
  T="Capteurs de pilotage (caméras, radar, lidar)";{const sx=.9,c=sec(m,sx),hz=Math.min(.35,c.w*.5);const base=put(new THREE.BoxGeometry(hz*2,.12,hz*1.6),dark,new THREE.Vector3(0,c.yt+.02,c.z));
   [-1,0,1].forEach(k=>{const l=mesh(new THREE.SphereGeometry(hz*.32,12,8,0,6.283,0,Math.PI/2),cano);l.position.set(k*hz*.65,c.yt+.08,c.z);g.add(l)})}
@@ -183,7 +258,7 @@ function small(m){const g=new THREE.Group();T="Coque (plaques de blindage)";g.ad
   T="Trappe du train d'atterrissage";[[.82,0],[.3,-1],[.3,1]].forEach(([x,sx])=>{const q=at(m,x,"bot");q.x=sx*sec(m,x).w*.45;put(new THREE.BoxGeometry(.7,.06,1.1),dark,q.add(new THREE.Vector3(0,-.03,0)))});
   T="Collier d'amarrage (dos)";const t=at(m,.25,"top");const col=mesh(new THREE.CylinderGeometry(.9,.9,.35,24),dark);col.position.copy(t);g.add(col);put(new THREE.CylinderGeometry(.6,.6,.38,24),doorM,t)}
  if(m.id==="navette"){door(.55,-1,2,1.2);door(.55,1,2,1.2);
-  T="Hublots de la cabine passagers";for(let x=.3;x<=.78;x+=.04)[-1,1].forEach(sd=>{if(Math.abs(x-.55)<.05)return;const p=at(m,x,sd);p.y+=H*.12;p.x+=sd*.06;put(new THREE.BoxGeometry(.08,.35,.45),winM,p)});
+  T="Hublots de la cabine passagers";if(!m.noWin)for(let x=.3;x<=.78;x+=.04)[-1,1].forEach(sd=>{if(Math.abs(x-.55)<.05)return;const p=at(m,x,sd);p.y+=H*.12;p.x+=sd*.06;put(new THREE.BoxGeometry(.08,.35,.45),winM,p)});
   T="Portes de la soute ventrale";[-1,1].forEach(sd=>{const b=at(m,.4,"bot");b.x=sd*m.W*.08;put(new THREE.BoxGeometry(m.W*.15,.06,L*.32),doorM,b.add(new THREE.Vector3(0,.01,0)))});
   T="Trappe du train d'atterrissage";[[.85,0],[.25,-1],[.25,1]].forEach(([x,sx])=>{const q=at(m,x,"bot");q.x=sx*sec(m,x).w*.45;put(new THREE.BoxGeometry(.9,.06,1.4),dark,q.add(new THREE.Vector3(0,-.03,0)))})}
  if(m.id==="estafette"){T="Trappe d'accès du pilote";const t=at(m,.4,"top");put(new THREE.BoxGeometry(.7,.06,.7),doorM,t.add(new THREE.Vector3(0,.02,0)))}
@@ -241,7 +316,7 @@ function big(m){const g=new THREE.Group(),r=m.D/2;T="Coque du tambour (plaques d
   T="Sas de sortie (scaphandre)";const al=mesh(new THREE.BoxGeometry(.3,r*.07,r*.07),dark);al.position.set(Math.cos(a)*(r+.1),Math.sin(a)*(r+.1),-m.L*.3);al.rotation.z=a;dk.add(al)}
  T="Collier tournant (départ des câbles)";[m.L*.18,-m.L*.18].forEach(z=>{const c=mesh(new THREE.TorusGeometry(r*1.01,r*.03,8,m.seg>12?64:m.seg),dark);c.position.z=z;dk.add(c)});
  T="Propulseurs de manœuvre (encastrés)";[m.L/2-r*.03,-m.L/2+r*.03].forEach(z=>{for(let k=0;k<4;k++){const a=k/4*6.283,q=mesh(new THREE.BoxGeometry(r*.05,r*.05,r*.05),dark);q.position.set(Math.cos(a)*r*.98,Math.sin(a)*r*.98,z);dk.add(q)}});
- if(m.id==="guerre"){T="Tourelle";for(let k=0;k<4;k++){const a=k/4*6.283+.39,t=new THREE.Group();t.add(mesh(new THREE.SphereGeometry(r*.07,16,8,0,6.283,0,Math.PI/2),dark));const br=mesh(new THREE.CylinderGeometry(r*.012,r*.012,r*.18,8),dark);br.rotation.x=Math.PI/2;br.position.set(0,r*.04,r*.09);t.add(br);t.position.set(Math.cos(a)*r*.97,Math.sin(a)*r*.97,m.L*.32);t.rotation.z=a-Math.PI/2;dk.add(t)}}
+ if(m.id==="guerre"||m.arm){T="Tourelle laser de défense";const nT=m.id==="guerre"?(m.arm?8:4):6;for(let k=0;k<nT;k++){const a=k/4*6.283+.39,t=new THREE.Group();t.add(mesh(new THREE.SphereGeometry(r*.07,16,8,0,6.283,0,Math.PI/2),dark));const br=mesh(new THREE.CylinderGeometry(r*.012,r*.012,r*.18,8),dark);br.rotation.x=Math.PI/2;br.position.set(0,r*.04,r*.09);t.add(br);t.position.set(Math.cos(a)*r*.97,Math.sin(a)*r*.97,m.L*.32);t.rotation.z=a-Math.PI/2;dk.add(t)}}
  if(m.id==="amiral"){T="Porte de hangar éclairée";for(let i=0;i<16;i++){const a=i/16*6.283,l=mesh(new THREE.BoxGeometry(.4,14.4,.6),winM);l.position.set(Math.cos(a)*(r*.99+1.6),Math.sin(a)*(r*.99+1.6),25.2);l.rotation.z=a;dk.add(l)}}
  T="Épine télescopique (rentrée dans le tambour pour le saut)";const Lr=m.rad/2/m.fw,spL=Lr+m.L*.3,nSeg=Math.ceil(spL/(m.L*.85)),segL=spL/nSeg,segs=[];
  for(let i=0;i<nSeg;i++){const rr=r*.08*(1-.05*i),sg=mesh(new THREE.CylinderGeometry(rr,rr,segL,14),i%2?dark:hullMat(2,Math.max(1,Math.round(segL/8))));sg.rotation.x=Math.PI/2;g.add(sg);segs.push(sg)}
@@ -284,18 +359,18 @@ function applyIns(){if(!inner||!hullRef||!root)return;const on=opt.ins;inner.vis
  root.children.forEach(o=>{if(o===inner||o===hullRef)return;if(on){if(o.userData.pv===undefined)o.userData.pv=o.visible;o.visible=false}else if(o.userData.pv!==undefined){o.visible=o.userData.pv;delete o.userData.pv}});
  if(on&&root.userData.frame)root.userData.frame(cur.L*.42)}
 function vis(o){while(o){if(!o.visible)return false;o=o.parent}return true}
-function build(i){if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose()})}
- cur=M[i];if(!cur.st&&!cur.b)opt.jump=false;T="";tail=null;fold=null;boom=null;ringF=null;hullRef=null;inner=null;const r=cur.st?station():cur.plan?(spinners=[],modState=null,small(cur)):big(cur);root=r.g;T="";
+function build(i,v=0){curI=i;curV=v;if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+ {const vs=VARS[M[i].id];cur=vs&&v?Object.assign({},M[i],vs[v][2]):M[i];cur.vn=vs?vs[v][0]:"";cur.vt=vs?vs[v][1]:""}if(!cur.st&&!cur.b)opt.jump=false;T="";tail=null;fold=null;boom=null;ringF=null;hullRef=null;inner=null;const r=cur.st?station():cur.plan?(spinners=[],modState=null,small(cur)):big(cur);root=r.g;T="";
  if(!cur.st&&cur.b){const bs=new THREE.SphereGeometry(cur.b/2,48,24);const bub=new THREE.Group();bub.add(mesh(bs,glass),mesh(bs,wire));bub.name="bubble";root.add(bub);bub.visible=opt.bubble}
  root.userData.rg=r.rg;root.userData.rg2=r.rg2;root.userData.cf=r.cf;if(r.rg)r.rg.visible=opt.rad;if(r.rg2)r.rg2.visible=opt.rad;scene.add(root);
  root.traverse(o=>{if(o.isMesh&&o.parent&&o.parent.name!=="bubble"&&!o.userData.ns&&!o.parent.userData.ns){o.castShadow=true;o.receiveShadow=true}});
  {const e=cur.st?260:cur.D?Math.max(cur.D,cur.L)*1.3:cur.ring?cur.ring*2.2:(cur.b||cur.L*1.2)*.8,sc=sun.shadow.camera;sun.position.copy(SUN).multiplyScalar(e*2);sc.left=sc.bottom=-e;sc.right=sc.top=e;sc.near=e*.1;sc.far=e*4;sc.updateProjectionMatrix();sun.shadow.normalBias=e*.002}
- const frame=(e,cz=0)=>{const d=e*2.6;cam.position.set(d*.7,d*.45,d*.75+cz);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,cz);ctl.update()};root.userData.frame=frame;root.userData.ext=r.ext;root.userData.close=r.close;root.userData.all=r.all;applyIns();
- const d=r.ext*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update();
- [...pick.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+ const frame=(e,cz=0)=>{const d=e*2.6;cam.position.set(d*.7,d*.45,d*.75+cz);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,cz);ctl.update()};root.userData.frame=frame;root.userData.ext=r.ext;root.userData.close=r.close;root.userData.all=r.all;
+ const d=r.ext*2.6;cam.position.set(d*.7,d*.45,d*.75);cam.near=d/2000;cam.far=d*50;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update();applyIns();
+ [...pick.children].forEach((b,k)=>b.setAttribute("aria-pressed",k===i));{const vs=VARS[M[i].id];vpick.innerHTML=vs?vs.map((x,k)=>`<button type="button" data-v="${k}" aria-pressed="${k===v}">${x[0]}</button>`).join(""):""}
  const dims=cur.st?"Rayon 224 m, profondeur 20 m, hauteur 12 m (3 ponts)":cur.D?`${cur.D} m de diamètre × ${cur.L} m`:`${String(cur.L).replace(".",",")} × ${String(cur.W).replace(".",",")} × ${cur.H} m`;
  const rad=cur.rad?(cur.rad>=10000?(cur.rad/10000).toLocaleString("fr-FR")+" ha":cur.rad.toLocaleString("fr-FR")+" m²"):"";
- panel.innerHTML=`<h2>${cur.n}</h2><p>${cur.txt}</p><dl>${cur.cat?`<dt>Catégorie</dt><dd>${cur.cat}</dd>`:""}<dt>Dimensions</dt><dd>${dims}</dd>${cur.st?"<dt>Gravité</dt><dd>1 g à 2 tr/min ; 5 000 habitants (2 500 par anneau) + ~500 de passage</dd>":`<dt>Bulle</dt><dd>${cur.b?cur.b+" m":"aucune (pas de MG)"}</dd><dt>Masse</dt><dd>${cur.mass}</dd><dt>Équipage</dt><dd>${cur.crew}</dd>${cur.ver?`<dt>Versions</dt><dd>${cur.ver}</dd>`:""}${cur.grav?`<dt>Gravité</dt><dd>${cur.grav}</dd>`:""}${cur.mods?`<dt>Accès aux modules</dt><dd>tunnel gonflable pressurisé de 2 m le long de chaque câble, avec ascenseur, air, eau, électricité et circuit froid ; dégonflé et enroulé dans le collier pour le saut (20 à 30 min)</dd>`:""}<dt>Radiateurs</dt><dd>${cur.hr?`${cur.rad.toLocaleString("fr-FR")} m² en deux panneaux à bâbord et à tribord, vers 1 500 °C, en avant des tuyères de fusion, dont le jet part vers l'arrière ; repliés pour le saut ; en croisière, la coque suffit`:cur.plan&&cur.am?`pas de panneaux sur la coque${cur.ring?" (ils couperaient les anneaux)":""} : ${cur.am.toLocaleString("fr-FR")} m² d'ailettes sur le mât, vers 1 500 °C, qui servent à la poussée continue et à la fin d'approche à la fusion ; tuyères de fusion inclinées de 15° pour que leur jet passe au-dessus et au-dessous des ailettes ; en croisière, la coque suffit (~100 kW)`:`environ ${rad} d'ailettes-caloducs au lithium vers 1 500 °C${cur.am?` sur la coque, + ${cur.am.toLocaleString("fr-FR")} m² sur le mât pour la poussée continue`:""}`}</dd>`}</dl>${cur.D||cur.plan?`<div class="tog" style="margin-bottom:6px"><button type="button" id="b-close" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Gros plan sur la coque</button><button type="button" id="b-all" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Vue d'ensemble</button></div>`:""}<div class="tog"><label><input type="checkbox" id="t-labels" ${opt.labels?"checked":""}>Étiquettes</label>${cur.st?"":`${cur.b?`<label><input type="checkbox" id="t-bubble" ${opt.bubble?"checked":""}>Bulle</label>`:""}<label><input type="checkbox" id="t-rad" ${opt.rad?"checked":""}>Radiateurs</label>`}${cur.ins?`<label><input type="checkbox" id="t-ins" ${opt.ins?"checked":""}>Intérieur</label>`:""}${cur.cf?`<label><input type="checkbox" id="t-cf" ${opt.cf?"checked":""}>Centrifugeuse</label>`:""}${cur.mods?`<label><input type="checkbox" id="t-mods" ${opt.mods?"checked":""}>Modules déroulés</label>`:""}${cur.st||!cur.b?"":`<label><input type="checkbox" id="t-jump" ${opt.jump?"checked":""}>Configuration de saut</label>`}${cur.mods||cur.st||cur.ring?`<label><input type="checkbox" id="t-spin" ${opt.spin?"checked":""}>Rotation réelle (${cur.ring?String(cur.rpm||5.5).replace(".",","):"2"} tr/min)</label>`:""}</div>`;
+ panel.innerHTML=`<h2>${cur.n}</h2>${cur.vn?`<p style="color:var(--ink);margin-bottom:4px"><b>Version : ${cur.vn}.</b> ${cur.vt}</p>`:""}<p>${cur.txt}</p><dl>${cur.cat?`<dt>Catégorie</dt><dd>${cur.cat}</dd>`:""}<dt>Dimensions</dt><dd>${dims}</dd>${cur.st?"<dt>Gravité</dt><dd>1 g à 2 tr/min ; 5 000 habitants (2 500 par anneau) + ~500 de passage</dd>":`<dt>Bulle</dt><dd>${cur.b?cur.b+" m":"aucune (pas de MG)"}</dd><dt>Masse</dt><dd>${cur.mass}</dd><dt>Équipage</dt><dd>${cur.crew}</dd>${cur.ver&&!cur.vn?`<dt>Versions</dt><dd>${cur.ver}</dd>`:""}${cur.grav?`<dt>Gravité</dt><dd>${cur.grav}</dd>`:""}${cur.mods?`<dt>Accès aux modules</dt><dd>tunnel gonflable pressurisé de 2 m le long de chaque câble, avec ascenseur, air, eau, électricité et circuit froid ; dégonflé et enroulé dans le collier pour le saut (20 à 30 min)</dd>`:""}<dt>Radiateurs</dt><dd>${cur.hr?`${cur.rad.toLocaleString("fr-FR")} m² en deux panneaux à bâbord et à tribord, vers 1 500 °C, en avant des tuyères de fusion, dont le jet part vers l'arrière ; repliés pour le saut ; en croisière, la coque suffit`:cur.plan&&cur.am?`pas de panneaux sur la coque${cur.ring?" (ils couperaient les anneaux)":""} : ${cur.am.toLocaleString("fr-FR")} m² d'ailettes sur le mât, vers 1 500 °C, qui servent à la poussée continue et à la fin d'approche à la fusion ; tuyères de fusion inclinées de 15° pour que leur jet passe au-dessus et au-dessous des ailettes ; en croisière, la coque suffit (~100 kW)`:`environ ${rad} d'ailettes-caloducs au lithium vers 1 500 °C${cur.am?` sur la coque, + ${cur.am.toLocaleString("fr-FR")} m² sur le mât pour la poussée continue`:""}`}</dd>`}</dl>${cur.D||cur.plan?`<div class="tog" style="margin-bottom:6px"><button type="button" id="b-close" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Gros plan sur la coque</button><button type="button" id="b-all" style="font:600 14px Barlow;color:var(--ink);background:transparent;border:1px solid var(--line);padding:6px 10px;min-height:36px;cursor:pointer">Vue d'ensemble</button></div>`:""}<div class="tog"><label><input type="checkbox" id="t-labels" ${opt.labels?"checked":""}>Étiquettes</label>${cur.st?"":`${cur.b?`<label><input type="checkbox" id="t-bubble" ${opt.bubble?"checked":""}>Bulle</label>`:""}<label><input type="checkbox" id="t-rad" ${opt.rad?"checked":""}>Radiateurs</label>`}${cur.ins?`<label><input type="checkbox" id="t-ins" ${opt.ins?"checked":""}>Intérieur</label>`:""}${cur.cf?`<label><input type="checkbox" id="t-cf" ${opt.cf?"checked":""}>Centrifugeuse</label>`:""}${cur.mods?`<label><input type="checkbox" id="t-mods" ${opt.mods?"checked":""}>Modules déroulés</label>`:""}${cur.st||!cur.b?"":`<label><input type="checkbox" id="t-jump" ${opt.jump?"checked":""}>Configuration de saut</label>`}${cur.mods||cur.st||cur.ring?`<label><input type="checkbox" id="t-spin" ${opt.spin?"checked":""}>Rotation réelle (${cur.ring?String(cur.rpm||5.5).replace(".",","):"2"} tr/min)</label>`:""}</div>`;
  const bc=panel.querySelector("#b-close"),ba=panel.querySelector("#b-all");if(bc){bc.onclick=()=>root.userData.frame(root.userData.close);ba.onclick=()=>root.userData.frame(root.userData.all||root.userData.ext,cur.plan?-50:0)}
  panel.querySelectorAll("input").forEach(el=>el.addEventListener("change",()=>{const k=el.id.slice(2);opt[k]=el.checked;
   if(k==="bubble"){const b=root.getObjectByName("bubble");if(b)b.visible=el.checked}
@@ -304,8 +379,8 @@ function build(i){if(root){scene.remove(root);root.traverse(o=>{o.geometry&&o.ge
   if(k==="labels")makeLabels();
   if(k==="jump"&&el.checked&&!opt.bubble){opt.bubble=true;const b=root.getObjectByName("bubble");if(b)b.visible=true;const c=panel.querySelector("#t-bubble");if(c)c.checked=true}}));
  makeLabels();}
-pick.addEventListener("click",e=>{const b=e.target.closest("button");if(b)build(+b.dataset.i)});
-pick.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=M.indexOf(cur),j=(i+(e.key==="ArrowRight"?1:M.length-1))%M.length;build(j);pick.children[j].focus()});
+pick.addEventListener("click",e=>{const b=e.target.closest("button");if(b)build(+b.dataset.i)});vpick.addEventListener("click",e=>{const b=e.target.closest("button");if(b)build(curI,+b.dataset.v)});
+pick.addEventListener("keydown",e=>{if(e.key!=="ArrowRight"&&e.key!=="ArrowLeft")return;const i=curI,j=(i+(e.key==="ArrowRight"?1:M.length-1))%M.length;build(j);pick.children[j].focus()});
 const tip=document.getElementById("tip"),labBox=document.getElementById("labels"),ray=new THREE.Raycaster(),ptr=new THREE.Vector2();let labs=[];
 function visibleChain(o){for(;o;o=o.parent){if(!o.visible||o.name==="bubble")return false}return true}
 function pickAt(x,y){const b=ren.domElement.getBoundingClientRect();ptr.set((x-b.left)/b.width*2-1,-(y-b.top)/b.height*2+1);ray.setFromCamera(ptr,cam);
