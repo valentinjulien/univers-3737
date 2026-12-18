@@ -113,10 +113,10 @@ const ships=[
   txt:"Tambour aussi long que large : conteneurs autour d'un puits central, bouclier frontal, moteurs à l'arrière. Reste en orbite.",
   side:DRUM,ribs:8,
   front:CIRC},
- {id:"guerre",cat:"Moyen vaisseau",n:"Navire de guerre",role:"Défense",L:48,W:48,H:48,b:70,drum:1,rad:150000,fw:150,mass:"30 000 t",cargo:"armement",crew:"200 (170 + 30 fusiliers)",grav:true,mods:6,ml:18,mw:7,ch:"22 (550 kg par bulle)",
+ {id:"guerre",cat:"Moyen vaisseau",n:"Navire de guerre",role:"Défense",L:48,W:48,H:48,b:70,drum:1,rad:150000,fw:150,drop:1,mass:"30 000 t",cargo:"armement",crew:"200 (170 + 30 fusiliers)",grav:true,mods:6,ml:18,mw:7,ch:"22 (550 kg par bulle)",
   txt:"Tambour à huit pans inclinés, qui dévient mieux les tirs. Modules rentrés au combat.",
   side:DRUM,ribs:6,front:OCT},
- {id:"amiral",cat:"Grand vaisseau",n:"Vaisseau arche",role:"Puissance et prestige",L:155,W:155,H:155,b:220,drum:1,rad:500000,fw:400,mass:"500 000 t",cargo:"50 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",grav:true,mods:8,ml:40,mw:14,ch:"215 (5,4 t par bulle)",
+ {id:"amiral",cat:"Grand vaisseau",n:"Vaisseau arche",role:"Puissance et prestige",L:155,W:155,H:155,b:220,drum:1,rad:500000,fw:400,drop:1,mass:"500 000 t",cargo:"50 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",grav:true,mods:8,ml:40,mw:14,ch:"215 (5,4 t par bulle)",
   txt:"Tambour massif, hangars en couronne autour de la coque. Chaque saut est un événement politique.",
   side:DRUM,ribs:10,front:CIRC,hang:1}
 ];
@@ -178,16 +178,19 @@ const cruise=sh=>(W,H)=>{const ext=R+sh.ml,s=Math.min(W-40,H-50)/(2*ext),cx=W/2,
 const radDrum=sh=>(W,H)=>{const Lr=sh.rad/2/sh.fw,spL=Lr+sh.L*.3,r=sh.W/2,sw=Math.max(r*.16,2),ext=R+sh.ml;
  const totX=sh.L+spL+sh.L*.1,totY=Math.max(2*sh.fw+sw,2*ext*.0+2*sh.fw);const s=Math.min((W-40)/totX,(H-130)/Math.max(2*sh.fw+sw,sh.W)),
  x0=20+(W-40-totX*s)/2+(spL+sh.L*.1)*s,cy=(H-10)/2+30;// x0 = arrière de la coque
- const X=v=>x0+v*s;let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient></defs>`;
+ const X=v=>x0+v*s;let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ffb199"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient><pattern id="d${sh.id}" width="7" height="7" patternUnits="userSpaceOnUse"><rect width="7" height="7" fill="rgba(255,110,50,.14)"/><circle cx="2" cy="2" r="1.1" fill="#ffb27a"/><circle cx="5.5" cy="5" r=".9" fill="#ff7a3c"/></pattern><marker id="a${sh.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>`;
  o+=`<rect x="${f(X(-spL))}" y="${f(cy-sw*s/2)}" width="${f(spL*s)}" height="${f(Math.max(2,sw*s))}" fill="rgba(220,232,255,.25)" stroke="var(--line)"/>`;
- const fx=X(-sh.L*.15-Lr);for(const sg of[-1,1]){const y=sg<0?cy-sw*s/2-sh.fw*s:cy+sw*s/2;o+=`<rect x="${f(fx)}" y="${f(y)}" width="${f(Lr*s)}" height="${f(sh.fw*s)}" fill="url(#g${sh.id})" opacity=".75"/>`}
+ const fx=X(-sh.L*.15-Lr);for(const sg of[-1,1]){const y=sg<0?cy-sw*s/2-sh.fw*s:cy+sw*s/2;if(sh.drop){o+=`<rect x="${f(fx)}" y="${f(y)}" width="${f(Lr*s)}" height="${f(sh.fw*s)}" fill="url(#d${sh.id})"/>`;const gw=Math.max(3,sh.fw*.03*s);o+=`<rect x="${f(fx+Lr*s-gw)}" y="${f(y)}" width="${f(gw)}" height="${f(sh.fw*s)}" fill="#ff7a3c"/><rect x="${f(fx)}" y="${f(y)}" width="${f(gw*1.6)}" height="${f(sh.fw*s)}" fill="#5a6478"/>`;
+  const ay=y+sh.fw*s/2;o+=`<line x1="${f(fx+Lr*s*.62)}" y1="${f(ay)}" x2="${f(fx+Lr*s*.38)}" y2="${f(ay)}" stroke="#fff" stroke-width="2" marker-end="url(#a${sh.id})"/>`}
+ else o+=`<rect x="${f(fx)}" y="${f(y)}" width="${f(Lr*s)}" height="${f(sh.fw*s)}" fill="url(#g${sh.id})" opacity=".75"/>`}
+ if(sh.drop){o+=`<text x="${f(fx+Lr*s-4)}" y="${f(cy-sw*s/2-sh.fw*s-6)}" text-anchor="end" fill="#ff9a66">générateur</text><text x="${f(fx+4)}" y="${f(cy-sw*s/2-sh.fw*s-6)}" fill="var(--soft)">collecteur</text>`}
  o+=`<rect x="${f(X(0)-Math.max(3,sh.W*.05*s))}" y="${f(cy-Math.max(3,sh.W*.1*s))}" width="${f(Math.max(3,sh.W*.05*s))}" height="${f(Math.max(6,sh.W*.2*s))}" fill="var(--coral)" opacity=".9"/>`;
  o+=`<rect x="${f(X(0))}" y="${f(cy-r*s)}" width="${f(Math.max(3,sh.L*s))}" height="${f(Math.max(3,sh.W*s))}" fill="rgba(220,232,255,.14)" stroke="var(--line)" stroke-width="1.5"/>`;
  for(const z of[.32,.68]){const x=X(sh.L*z),yt=Math.max(cy-ext*s,46),yb=Math.min(cy+ext*s,H-30);o+=`<line x1="${f(x)}" y1="${f(yt)}" x2="${f(x)}" y2="${f(yb)}" stroke="var(--coral)" stroke-dasharray="4 5" stroke-opacity=".7"/>`}
  o+=dimH(fx,fx+Lr*s,cy-sw*s/2-sh.fw*s-24,Math.round(Lr).toLocaleString("fr-FR")+" m");
  o+=`<text x="${f(X(sh.L))}" y="${f(cy-r*s-8)}" text-anchor="end" fill="var(--soft)">avant</text>`;
  const a=(sh.rad/10000).toLocaleString("fr-FR")+" hectares";
- o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C, en ailettes sur une épine arrière</text><text x="12" y="38" fill="var(--soft)">Moteurs encastrés à l'arrière de la coque, inclinés hors du plan des ailettes ; pointillés : rotation des modules</text><text x="12" y="56" fill="var(--soft)">Pour le saut : épine rentrée dans le tambour, ailettes repliées, modules dans des niches de la coque : rien ne dépasse de la bulle</text>`;
+ o+=sh.drop?`<text x="12" y="20">Radiateurs : environ ${a} de rideaux de gouttelettes d'étain fondu, vers 1 100 °C, le long d'une épine arrière</text><text x="12" y="38" fill="var(--soft)">Le métal coule du générateur au collecteur, vers l'arrière, dans le sens où la poussée l'entraîne ; 5 à 10 fois plus léger que des ailettes</text><text x="12" y="56" fill="var(--soft)">Pour le saut : jet coupé, épine rentrée, modules dans des niches : rien ne dépasse de la bulle. Coque : circuit froid (ammoniac, 40-80 °C)</text>`:`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C, en ailettes sur une épine arrière</text><text x="12" y="38" fill="var(--soft)">Moteurs encastrés à l'arrière de la coque, inclinés hors du plan des ailettes ; pointillés : rotation des modules</text><text x="12" y="56" fill="var(--soft)">Pour le saut : épine rentrée dans le tambour, ailettes repliées, modules dans des niches de la coque : rien ne dépasse de la bulle. Coque : circuit froid (ammoniac, 40-80 °C)</text>`;
  return o+bar(16,H-14,s,W*.35)};
 const radv=sh=>sh.drum?radDrum(sh):(W,H)=>{const pw=sh.rad/2/sh.L,span=2*pw+sh.W,s=Math.min((W-40)/span,(H-70)/sh.L),cx=W/2,cy=(H-10)/2,hl=sh.L*s,hw=Math.max(3,sh.W*s),pp=pw*s;
  let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb199"/></linearGradient></defs>`;
