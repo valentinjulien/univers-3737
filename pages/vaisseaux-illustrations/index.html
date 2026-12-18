@@ -93,26 +93,30 @@ const CIRC=Array.from({length:32},(_,i)=>[Math.cos(i*Math.PI/16)/2,Math.sin(i*Ma
 const OCT=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8),Math.sin(i*Math.PI/4+Math.PI/8)/2/Math.cos(Math.PI/8)].map(v=>v*.96));
 const DRUM=[[.96,-.5],[1,-.42],[1,.42],[.96,.5],[.04,.5],[0,.42],[0,-.42],[.04,-.5]];
 const ships=[
- {id:"estafette",n:"Estafette",role:"Monoplace MG",L:8.5,W:4.5,H:2,b:10,rad:150,mass:"20 t",cargo:"quelques centaines de kg",crew:"1 pilote",grav:false,am:570,ch:"0,44 (22 kg par bond)",
-  txt:"Fer de lance aplati, ailerons repliés. Le moins cher des vaisseaux qui sautent ; ne se pose pas. Siège centrifuge (0,6 g aux pieds) ; en approche, poussée continue à 0,1 g.",
-  side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
-  plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
- {id:"proscrit",n:"Chasseur-courrier",role:"Courrier rapide (ex. : le Proscrit, de Lucan)",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",cargo:"25 t",crew:"4 couchettes ; 1 pilote suffit",grav:false,am:3400,ch:"1 (50 kg par bond)",
-  txt:"Flèche trapue en corps portant. Descend au MC en laissant sa nacelle de propulsion en orbite. Centrifugeuse de 1,8 m (1 g aux pieds) ; en approche, poussée continue à 0,1 g, la soute pleine d'eau.",
-  side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
-  plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
- {id:"navette",n:"Navette",role:"Petit transporteur",L:17,W:9,H:5,b:20,rad:1500,mass:"200 t",cargo:"40 t",crew:"18 (3 + 15 passagers)",grav:false,am:5700,ch:"1,8 (90 kg par bond)",
-  txt:"Delta épais à soute ventrale. Passagers et diplomatie, descend sur les mondes. Centrifugeuse à deux places ; en approche, poussée continue à 0,1 g, la soute pleine d'eau.",
+ {id:"navette",cat:"Petit vaisseau intra-système",n:"Navette",role:"Petit transporteur d'un seul système",L:17,W:9,H:5,b:0,rad:1500,mass:"200 t",cargo:"40 t",crew:"18 (3 + 15 passagers)",grav:false,am:0,thr:"0,02",ch:"aucune (pas de MG)",
+  txt:"Delta épais à soute ventrale. Passagers et diplomatie, descend sur les mondes. Pas de MG : elle ne quitte pas son système. Moteur à fusion seulement, pas d'antimatière : plus lent, moins cher, autorisé dans l'atmosphère. Centrifugeuse à deux places ; panneaux radiateurs sur les flancs, repliés pour descendre.",
   side:[[1,.05],[.75,-.35],[.3,-.5],[0,-.42],[0,.2],[.2,.5],[.8,.45]],
   plan:[[1,0],[.9,-.08],[.1,-.5],[0,-.42],[0,.42],[.1,.5],[.9,.08]]},
- {id:"commerce",n:"Vaisseau de commerce",role:"La taille la plus rentable",L:28,W:28,H:28,b:40,drum:1,rad:50000,fw:100,mass:"5 000 t",cargo:"2 500 t",crew:"40 (36 + 4 passagers)",grav:true,mods:4,ml:15,mw:6,ch:"7 (350 kg par bond)",
+ {id:"estafette",cat:"Petit vaisseau inter-système",n:"Estafette",role:"Monoplace MG, courrier express",L:8.5,W:4.5,H:2,b:10,rad:570,hr:1,thr:"0,05",mass:"20 t",cargo:"quelques centaines de kg",crew:"1 pilote",grav:false,am:0,ch:"0,44 (11 kg par bulle)",
+  txt:"Fer de lance aplati, ailerons repliés. Le moins cher des vaisseaux qui sautent ; ne se pose pas. Siège centrifuge (0,6 g aux pieds). Pas d'antimatière pour la poussée, donc pas de mât : fusion à 0,05 g, environ 22 heures d'approche par bout. L'antimatière à bord ne sert qu'au MG.",
+  side:[[1,.05],[.6,-.2],[.3,-.5],[0,-.35],[0,.3],[.5,.5],[.85,.3]],
+  plan:[[1,0],[.55,-.2],[.25,-.5],[0,-.42],[.06,-.12],[.02,0],[.06,.12],[0,.42],[.25,.5],[.55,.2]]},
+ {id:"chasseur",cat:"Petit vaisseau inter-système",n:"Chasseur-courrier (de série)",role:"Courrier rapide entre les étoiles",L:12.5,W:7,H:4,b:15,rad:1000,mass:"120 t",cargo:"25 t",crew:"1 pilote suffit ; 4 couchettes, 4 caissons de cryo",grav:false,am:3400,ch:"1 (25 kg par bulle)",
+  txt:"Flèche trapue en corps portant. Le modèle de série, dont le Proscrit est un exemplaire modifié : on y vit en apesanteur, avec une centrifugeuse de 1,8 m (1 g aux pieds) et 0,1 g de poussée continue en approche. Antimatière au bout d'un mât de 100 m, rentré avant chaque saut.",
+  side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
+  plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
+ {id:"proscrit",cat:"Petit vaisseau inter-système",n:"Le Proscrit (ex-navette protocolaire)",role:"Vaisseau de Lucan : ancienne navette protocolaire (vaisseau d'État), déclassée",L:12.5,W:7,H:4,b:15,rad:1000,ring:12,mass:"environ 155 t (anneaux, eau)",cargo:"25 t",crew:"1 pilote suffit ; 4 personnes au plus, 4 caissons de cryo",grav:false,am:3400,ch:"1 (25 kg par bulle)",canopy:1,
+  txt:"Ancienne navette protocolaire : coque de chasseur-courrier en titane, verrière de prestige (seule exception aux postes aveugles), deux anneaux gonflables contrarotatifs de 24 m à 0,4 g, dégonflés dans leurs colliers avant chaque saut. Déclassée et rachetée ; seul petit vaisseau habitable à sauter avec un équipage.",
+  side:[[1,.1],[.8,-.25],[.45,-.5],[.15,-.45],[0,-.25],[0,.35],[.4,.5],[.85,.4]],
+  plan:[[1,0],[.85,-.2],[.45,-.42],[.12,-.5],[0,-.36],[.06,-.15],[.06,.15],[0,.36],[.12,.5],[.45,.42],[.85,.2]]},
+ {id:"commerce",cat:"Moyen vaisseau",n:"Vaisseau de commerce",role:"La taille la plus rentable",L:28,W:28,H:28,b:42,drum:1,rad:50000,fw:100,mass:"5 000 t",cargo:"2 500 t",crew:"40 (36 + 4 passagers)",grav:true,mods:4,ml:15,mw:6,ch:"8 (200 kg par bulle)",
   txt:"Tambour aussi long que large : conteneurs autour d'un puits central, bouclier frontal, moteurs à l'arrière. Reste en orbite.",
   side:DRUM,ribs:8,
   front:CIRC},
- {id:"guerre",n:"Navire de guerre",role:"Défense",L:48,W:48,H:48,b:70,drum:1,rad:150000,fw:150,mass:"30 000 t",cargo:"armement",crew:"200 (170 + 30 fusiliers)",grav:true,mods:6,ml:18,mw:7,ch:"22 (1,1 t par bond)",
+ {id:"guerre",cat:"Moyen vaisseau",n:"Navire de guerre",role:"Défense",L:48,W:48,H:48,b:70,drum:1,rad:150000,fw:150,mass:"30 000 t",cargo:"armement",crew:"200 (170 + 30 fusiliers)",grav:true,mods:6,ml:18,mw:7,ch:"22 (550 kg par bulle)",
   txt:"Tambour à huit pans inclinés, qui dévient mieux les tirs. Modules rentrés au combat.",
   side:DRUM,ribs:6,front:OCT},
- {id:"amiral",n:"Vaisseau arche",role:"Puissance et prestige",L:155,W:155,H:155,b:220,drum:1,rad:500000,fw:400,mass:"500 000 t",cargo:"50 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",grav:true,mods:8,ml:40,mw:14,ch:"215 (11 t par bond)",
+ {id:"amiral",cat:"Grand vaisseau",n:"Vaisseau arche",role:"Puissance et prestige",L:155,W:155,H:155,b:220,drum:1,rad:500000,fw:400,mass:"500 000 t",cargo:"50 000 t",crew:"environ 2 400 (1 600 + 800 embarqués)",grav:true,mods:8,ml:40,mw:14,ch:"215 (5,4 t par bulle)",
   txt:"Tambour massif, hangars en couronne autour de la coque. Chaque saut est un événement politique.",
   side:DRUM,ribs:10,front:CIRC,hang:1}
 ];
@@ -140,7 +144,8 @@ const side=sh=>(W,H)=>{const pad=Math.max(44,W*.08),s=Math.min((W-2*pad)/sh.L,(H
    else{const [t3]=sp(.4);o+=`<rect x="${f(X(.4)-sx*.04)}" y="${f(Y(t3)-2)}" width="${f(sx*.08)}" height="3" fill="#e4e9f2"/>`+lab(X(.4),Y(t3),"trappe",1)}
    if(sh.id==="navette")for(let x=.3;x<=.78;x+=.04){if(Math.abs(x-.55)<.05)continue;const [t4,b4]=sp(x),ym=(Y(t4)+Y(b4))/2-sy*.12;o+=`<rect x="${f(X(x)-sx*.012)}" y="${f(ym-sy*.035)}" width="${f(sx*.024)}" height="${f(sy*.07)}" fill="#ffd68a"/>`}
    if(sh.id!=="estafette"){const x0=sh.id==="navette"?.24:.34,x1=sh.id==="navette"?.56:.56,[,b5]=sp((x0+x1)/2);o+=`<line x1="${f(X(x0))}" y1="${f(Y(b5)-2)}" x2="${f(X(x1))}" y2="${f(Y(b5)-2)}" stroke="#e4e9f2" stroke-width="3"/>`+lab(X((x0+x1)/2),Y(b5),"soute")}
-   if(sh.id==="proscrit"){const [t6]=sp(.25);o+=`<rect x="${f(X(.25)-sx*.07)}" y="${f(Y(t6)-4)}" width="${f(sx*.14)}" height="5" fill="#3a4252" stroke="#e4e9f2"/>`+lab(X(.25),Y(t6)-4,"collier d'amarrage",1)}}
+   if(sh.canopy){const [t7]=sp(.78);o+=`<path d="M${f(X(.7))} ${f(Y(t7)+2)}Q${f(X(.78))} ${f(Y(t7)-sy*.32)} ${f(X(.86))} ${f(Y(t7)+2)}Z" fill="#1e5a85" stroke="var(--sky)"/>`+lab(X(.73),Y(t7)-sy*.28,"verrière",1)}
+   if(sh.id==="proscrit"||sh.id==="chasseur"){const [t6]=sp(.25);o+=`<rect x="${f(X(.25)-sx*.07)}" y="${f(Y(t6)-4)}" width="${f(sx*.14)}" height="5" fill="#3a4252" stroke="#e4e9f2"/>`+lab(X(.25),Y(t6)-4,"collier d'amarrage",1)}}
   else{for(const z of[.32,.68])o+=`<rect x="${f(X(z)-sx*.015)}" y="${f(cy-sy/2-sy*.03)}" width="${f(sx*.03)}" height="${f(sy*1.06)}" fill="#3a4252"/>`;
    o+=lab(X(.32),cy-sy/2-sy*.03,"colliers tournants (câbles)",1);
    o+=`<rect x="${f(X(.5)-sx*.11)}" y="${f(cy-sy*.16)}" width="${f(sx*.22)}" height="${f(sy*.32)}" fill="#e4e9f2" opacity=".85"/>`+lab(X(.5),cy+sy*.16,"porte de soute");
@@ -150,10 +155,10 @@ const side=sh=>(W,H)=>{const pad=Math.max(44,W*.08),s=Math.min((W-2*pad)/sh.L,(H
  o+=`<text x="${f(cx+sx/2)}" y="${f(cy-sy/2-10)}" text-anchor="end" fill="var(--soft)">avant</text>`;
  return o+bar(16,H-16,s,W*.4)};
 
-const plan=sh=>(W,H)=>{const s=Math.min(W-90,H-50)/sh.b,cx=(W-30)/2,cy=(H-20)/2;let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sh.b*s/2)}" fill="rgba(127,216,255,.06)" stroke="var(--sky)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
- if(sh.plan){o+=hull(sh.plan,P,cx,cy,sh.L*s,sh.W*s)+dimV(cx+sh.b*s/2+12,cy-sh.W*s/2,cy+sh.W*s/2,sh.W+" m")}
+const plan=sh=>(W,H)=>{const bb=sh.b||sh.L*1.15,s=Math.min(W-90,H-50)/bb,cx=(W-30)/2,cy=(H-20)/2;let o=!sh.b?"":`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sh.b*s/2)}" fill="rgba(127,216,255,.06)" stroke="var(--sky)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+ if(sh.plan){o+=hull(sh.plan,P,cx,cy,sh.L*s,sh.W*s)+dimV(cx+bb*s/2+12,cy-sh.W*s/2,cy+sh.W*s/2,sh.W+" m")}
  else{o+=hull(sh.front,PF,cx,cy,sh.W*s,sh.H*s)+dimV(cx+sh.b*s/2+12,cy-sh.H*s/2,cy+sh.H*s/2,sh.H+" m")}
- o+=`<text x="${f(cx)}" y="${f(cy-sh.b*s/2-8)}" text-anchor="middle" fill="var(--sky)">bulle de ${sh.b} m</text>`;
+ if(sh.b)o+=`<text x="${f(cx)}" y="${f(cy-bb*s/2-8)}" text-anchor="middle" fill="var(--sky)">bulle de ${sh.b} m</text>`;
  return o+bar(16,H-16,s,W*.4)};
 
 const cruise=sh=>(W,H)=>{const ext=R+sh.ml,s=Math.min(W-40,H-50)/(2*ext),cx=W/2,cy=(H-20)/2;
@@ -182,38 +187,51 @@ const radDrum=sh=>(W,H)=>{const Lr=sh.rad/2/sh.fw,spL=Lr+sh.L*.3,r=sh.W/2,sw=Mat
  o+=dimH(fx,fx+Lr*s,cy-sw*s/2-sh.fw*s-24,Math.round(Lr).toLocaleString("fr-FR")+" m");
  o+=`<text x="${f(X(sh.L))}" y="${f(cy-r*s-8)}" text-anchor="end" fill="var(--soft)">avant</text>`;
  const a=(sh.rad/10000).toLocaleString("fr-FR")+" hectares";
- o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C, en ailettes sur une épine arrière</text><text x="12" y="38" fill="var(--soft)">Moteurs encastrés à l'arrière de la coque, inclinés hors du plan des ailettes ; pointillés : rotation des modules</text><text x="12" y="56" fill="var(--soft)">Pour le saut : épine télescopique rentrée dans le tambour, ailettes repliées</text>`;
+ o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C, en ailettes sur une épine arrière</text><text x="12" y="38" fill="var(--soft)">Moteurs encastrés à l'arrière de la coque, inclinés hors du plan des ailettes ; pointillés : rotation des modules</text><text x="12" y="56" fill="var(--soft)">Pour le saut : épine rentrée dans le tambour, ailettes repliées, modules dans des niches de la coque : rien ne dépasse de la bulle</text>`;
  return o+bar(16,H-14,s,W*.35)};
 const radv=sh=>sh.drum?radDrum(sh):(W,H)=>{const pw=sh.rad/2/sh.L,span=2*pw+sh.W,s=Math.min((W-40)/span,(H-70)/sh.L),cx=W/2,cy=(H-10)/2,hl=sh.L*s,hw=Math.max(3,sh.W*s),pp=pw*s;
  let o=`<defs><linearGradient id="g${sh.id}" x1="0" x2="1"><stop offset="0" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb199"/></linearGradient></defs>`;
  o+=`<rect x="${f(cx-hw/2-pp)}" y="${f(cy-hl/2)}" width="${f(pp)}" height="${f(hl)}" fill="url(#g${sh.id})" opacity=".75" transform="rotate(180 ${f(cx-hw/2-pp/2)} ${f(cy)})"/><rect x="${f(cx+hw/2)}" y="${f(cy-hl/2)}" width="${f(pp)}" height="${f(hl)}" fill="url(#g${sh.id})" opacity=".75"/>`;
  o+=sh.plan?hull(sh.plan.map(([x,y])=>[y+.5,x-.5]),P,cx,cy,hw,hl):`<rect x="${f(cx-hw/2)}" y="${f(cy-hl/2)}" width="${f(hw)}" height="${f(hl)}" fill="rgba(220,232,255,.14)" stroke="var(--line)" stroke-width="1.5"/>`;
  const a=sh.rad>=10000?(sh.rad/10000).toLocaleString("fr-FR")+" hectares":sh.rad.toLocaleString("fr-FR")+" m²";
- o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers 1 200 °C</text><text x="12" y="38" fill="var(--soft)">Déployés pendant l'approche à 0,02 g ; repliés avant chaque saut</text>`;
+ o+=`<text x="12" y="20">Radiateurs : environ ${a}, vers ${sh.hr?"1 400":"1 200"} °C</text><text x="12" y="38" fill="var(--soft)">${sh.hr?`En avant des tuyères de fusion : leur jet ne les touche pas ; déployés pendant l'approche à ${sh.thr} g`:sh.am?"Déployés pendant l'approche à 0,02 g":`Déployés à chaque poussée du moteur à fusion (${sh.thr} g)`} ; ${sh.b?"repliés avant chaque saut":"repliés pour descendre sur un monde"}</text>`;
  return o+bar(16,H-14,s,W*.35)};
-const thrv=sh=>(W,H)=>{const BL=100,fl=80,bw=sh.am/2/fl,s=Math.min((W-60)/(sh.L+BL+32),(H-110)/(2*bw+4)),cy=(H+40)/2,xr=W-24-sh.L*s,xe=xr-BL*s,fx0=xr-9*s,fx1=fx0-fl*s;
+const thrv=sh=>(W,H)=>{const BL=100,fl=80,bw=sh.am/2/fl,s=Math.min((W-60)/(sh.L+BL+32),(H-150)/(2*bw+4)),cy=(H+80)/2,xr=W-24-sh.L*s,xe=xr-BL*s,fx0=xr-9*s,fx1=fx0-fl*s;
  let o=`<defs><linearGradient id="t${sh.id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffb199"/><stop offset=".5" stop-color="#ff5a3c"/><stop offset="1" stop-color="#ffb199"/></linearGradient><linearGradient id="j${sh.id}" x1="1" x2="0"><stop offset="0" stop-color="#7fd8ff" stop-opacity=".7"/><stop offset="1" stop-color="#7fd8ff" stop-opacity="0"/></linearGradient></defs>`;
- o+=`<rect x="${f(fx1)}" y="${f(cy-bw*s)}" width="${f(fl*s)}" height="${f(2*bw*s)}" fill="url(#t${sh.id})" opacity=".75"/>`;
+ if(!sh.hr)o+=`<rect x="${f(fx1)}" y="${f(cy-bw*s)}" width="${f(fl*s)}" height="${f(2*bw*s)}" fill="url(#t${sh.id})" opacity=".75"/>`;
  o+=`<line x1="${f(xr)}" y1="${f(cy)}" x2="${f(xe)}" y2="${f(cy)}" stroke="#c9d2e0" stroke-width="2" stroke-dasharray="3 2"/>`;
  o+=`<polygon points="${f(xe-3)},${f(cy)} ${f(xe-3-30*s)},${f(cy-2.5*s-3)} ${f(xe-3-30*s)},${f(cy+2.5*s+3)}" fill="url(#j${sh.id})"/>`;
  o+=`<rect x="${f(xe-3)}" y="${f(cy-5)}" width="4" height="10" fill="#9aa6b8"/>`;
  o+=hull(sh.plan,P,xr+sh.L*s/2,cy,sh.L*s,Math.max(3,sh.W*s));
- o+=`<circle cx="${f(xr+sh.L*s/2)}" cy="${f(cy)}" r="${f(sh.b/2*s)}" fill="none" stroke="var(--sky)" stroke-dasharray="4 4" opacity=".7"/>`;
+ if(sh.b)o+=`<circle cx="${f(xr+sh.L*s/2)}" cy="${f(cy)}" r="${f(sh.b/2*s)}" fill="none" stroke="var(--sky)" stroke-dasharray="4 4" opacity=".7"/>`;
  const tl=(x,y,t,a)=>`<text x="${f(x)}" y="${f(y)}" text-anchor="${a||"middle"}" font-size="12" fill="var(--soft)">${t}</text>`;
- o+=tl(xe-6,cy+22,"moteur à antimatière et écran","end")+tl((fx0+fx1)/2,cy-bw*s-8,`ailettes du mât : ${sh.am.toLocaleString("fr-FR")} m², vers 1 400 °C`)+tl(xr+sh.L*s/2,cy+sh.b/2*s+16,"vaisseau");
- o+=`<text x="12" y="20">Poussée continue à 0,1 g pendant l'approche : environ 2,9 jours à chaque bout du voyage</text><text x="12" y="38" fill="var(--soft)">Moteur au bout d'un mât déployable de 100 m, pour que l'écran mette le vaisseau à l'ombre des rayons gamma</text><text x="12" y="56" fill="var(--soft)">Pour le saut : mât et ailettes repliés dans la coque ; jet coupé à 100 000 km des stations</text>`;
+ o+=tl(xe-6,cy+22,"moteur à antimatière et écran","end")+(sh.hr?"":tl((fx0+fx1)/2,cy-bw*s-8,`ailettes du mât : ${sh.am.toLocaleString("fr-FR")} m², vers 1 400 °C`))+tl(xr+sh.L*s/2,cy+(sh.b||sh.W)/2*s+16,"vaisseau");
+ o+=`<text x="12" y="20">Poussée continue à 0,1 g : environ 15 heures à chaque bout, puis une douzaine d'heures à la fusion ; ${sh.hr?"radiateurs à bâbord et à tribord de la coque, en avant de tous les jets":"les ailettes du mât sont les seuls radiateurs, aussi pour la fin d'approche à la fusion"}</text><text x="12" y="38" fill="var(--soft)">Moteur au bout d'un mât de 100 m (écran à l'ombre des gammas)${sh.hr?"":" ; tuyères de fusion inclinées de 15° pour que leur jet passe hors du plan des ailettes"}</text><text x="12" y="56" fill="var(--soft)">En croisière, moteurs coupés, la coque suffit à évacuer la chaleur de vie (~100 kW)</text><text x="12" y="74" fill="var(--soft)">${sh.b?(sh.hr?"Pour le saut : mât et radiateurs repliés contre la coque ; jet":"Pour le saut : mât et ailettes repliés dans la coque ; jet"):"Jet"} coupé à 100 000 km des stations</text>`;
  return o+bar(16,H-14,s,W*.35)};
-document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":"Centrifugeuse + 0,1 g en approche"}</span><p>${sh.txt}</p><dl>
-<dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b} m</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd><dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
-<div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"} dans sa bulle</h4><div class="fig" id="${sh.id}-p"></div></div><div class="view wide"><h4>En approche, radiateurs déployés (vue de dessus)</h4><div class="fig" id="${sh.id}-r"></div></div>${sh.am?`<div class="view wide"><h4>En poussée continue à 0,1 g, mât déployé (vue de dessus)</h4><div class="fig" id="${sh.id}-t"></div></div>`:""}${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
-ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));fig(document.getElementById(sh.id+"-r"),radv(sh));if(sh.am)fig(document.getElementById(sh.id+"-t"),thrv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
+const ringv=sh=>(W,H)=>{const rr=sh.ring,ext=rr+1.6,s=Math.min((W-330)/(2*ext),(H-90)/(2*ext)),cx=24+ext*s,cy=(H-10)/2+6,pt=(r,a)=>f(cx+r*Math.cos(a))+" "+f(cy+r*Math.sin(a));
+ let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(sh.b/2*s)}" fill="rgba(127,216,255,.06)" stroke="var(--sky)" stroke-dasharray="6 5" stroke-width="1.5"/>`;
+ o+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(rr*s)}" fill="none" stroke="#e9e4d6" stroke-opacity=".9" stroke-width="${f(Math.max(4,2.2*s))}"/>`;
+ for(let i=0;i<8;i++){const a=i/8*2*Math.PI;o+=`<line x1="${pt((rr-1.1)*s,a).replace(" ",'" y1="')}" x2="${pt((rr+1.1)*s,a).replace(" ",'" y2="')}" stroke="#3a4252" stroke-width="1.5"/>`}
+ for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;o+=`<line x1="${pt(3.5*s,a).replace(" ",'" y1="')}" x2="${pt((rr-1.1)*s,a).replace(" ",'" y2="')}" stroke="#9aa6b8" stroke-width="${f(Math.max(1.5,.7*s))}"/>`}
+ o+=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f(3.9*s)}" fill="none" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
+ o+=hull([[0,-.5],[.5,-.3],[.5,.3],[0,.5],[-.5,.3],[-.5,-.3]].map(([x,y])=>[y,x]),PF,cx,cy,sh.W*s,sh.H*s);
+ const lab=sh.ringTxt?[[-Math.PI/2,"cabines"]]:[[-Math.PI/2,"cabine"],[-Math.PI/2+Math.PI/4,"cabine"],[-Math.PI/2-Math.PI/4,"douche"]];lab.forEach(([a,t])=>{o+=`<text x="${f(cx+(rr+2.6)*s*Math.cos(a))}" y="${f(cy+(rr+2.6)*s*Math.sin(a)+4)}" text-anchor="middle" font-size="11" fill="var(--soft)">${t}</text>`});
+ const r1=rr*s+24;o+=`<path d="M${pt(r1,.2)}A${f(r1)} ${f(r1)} 0 0 1 ${pt(r1,.7)}" fill="none" stroke="var(--coral)" stroke-width="2" marker-end="url(#a)"/>`;
+ o+=dimH(cx-rr*s,cx+rr*s,cy+rr*s+18,2*rr+" m");
+ const tx=cx+ext*s+34,L=sh.ringTxt?sh.ringTxt.map((t,k)=>[t,k?1:""]):[["Anneaux gonflables : 24 m de diamètre, tube de 2,2 m, 5,5 tr/min, 0,4 g",""],["Anneau avant : 4 cabines, douche ; anneau arrière (caché derrière,",1],["sens inverse) : carré, salle d'exercice, infirmerie",1],["Coque fixe, en apesanteur : poste de pilotage, 4 caissons de cryo,",1],["sas, soute ; on passe dans un anneau par un rayon-échelle",1],["Pointillés bleus : la bulle de 15 m ; pour le saut, les anneaux",1],["se dégonflent dans leurs colliers (pointillés blancs)",1],["Pas de radiateurs sur la coque : ailettes du mât seulement",1]];
+ L.forEach(([t,soft],k)=>{o+=`<text x="${f(tx)}" y="${40+k*20}"${soft?' fill="var(--soft)"':""}>${t}</text>`});
+ return o+bar(16,H-14,s,W*.25)};
+document.getElementById("cards").innerHTML=ships.map(sh=>`<article class="card"><div class="facts"><h3>${sh.n}</h3><span class="tag ${sh.grav?"":"no"}">${sh.grav?"1 g sur câbles":sh.ring?"Anneaux gonflables à 0,4 g ; verrière de prestige":sh.am?"Centrifugeuse + 0,1 g en approche":`Centrifugeuse ; fusion à ${sh.thr} g`}</span><p>${sh.txt}</p><dl>
+<dt>Catégorie</dt><dd>${sh.cat}</dd><dt>Rôle</dt><dd>${sh.role}</dd><dt>Dimensions</dt><dd>${sh.drum?sh.W+" m de diamètre × "+sh.L+" m":String(sh.L).replace('.',',')+" × "+String(sh.W).replace('.',',')+" × "+sh.H+" m"}</dd><dt>Bulle</dt><dd>${sh.b?sh.b+" m":"aucune (pas de MG)"}</dd><dt>Masse</dt><dd>${sh.mass}</dd><dt>Cargaison</dt><dd>${sh.cargo}</dd><dt>Équipage</dt><dd>${sh.crew}</dd><dt>Charges</dt><dd>${sh.ch}</dd>${sh.grav?`<dt>Modules</dt><dd>${sh.mods} de ${sh.ml} × ${sh.mw} m</dd>`:""}</dl></div>
+<div class="views"><div class="view"><h4>Profil</h4><div class="fig" id="${sh.id}-s"></div></div><div class="view"><h4>${sh.plan?"Vue de dessus":"Vue de face"}${sh.b?" dans sa bulle":""}</h4><div class="fig" id="${sh.id}-p"></div></div>${sh.drum||sh.ring||!sh.am||sh.hr?`<div class="view wide"><h4>${sh.ring?(sh.ringTxt?"En croisière, vue de face : anneaux gonflés":"Le Proscrit en croisière, vue de face : anneaux gonflés"):sh.drum?"En approche, radiateurs déployés (vue de dessus)":sh.hr?"Radiateurs à bâbord et à tribord, déployés en poussée (vue de dessus)":"En poussée, radiateurs déployés (vue de dessus)"}</h4><div class="fig" id="${sh.id}-r"></div></div>`:""}${sh.am?`<div class="view wide"><h4>${sh.hr?"En approche, mât déployé (vue de dessus ; radiateurs de coque non dessinés)":"En approche, mât déployé : seuls radiateurs du vaisseau (vue de dessus)"}</h4><div class="fig" id="${sh.id}-t"></div></div>`:""}${sh.grav?`<div class="view wide"><h4>En croisière, vue le long de l'axe : modules déroulés sur câbles</h4><div class="fig" id="${sh.id}-c"></div></div>`:""}</div></article>`).join("");
+ships.forEach(sh=>{fig(document.getElementById(sh.id+"-s"),side(sh));fig(document.getElementById(sh.id+"-p"),plan(sh));if(sh.drum||sh.ring||!sh.am||sh.hr)fig(document.getElementById(sh.id+"-r"),sh.ring?ringv(sh):radv(sh));if(sh.am)fig(document.getElementById(sh.id+"-t"),thrv(sh));if(sh.grav)fig(document.getElementById(sh.id+"-c"),cruise(sh))});
 
 document.getElementById("legend").innerHTML=ships.map((sh,i)=>`<li><b>${i+1}</b>${sh.n} (${sh.drum?"tambour de "+sh.L:sh.L} m)</li>`).join("");
 fig(document.getElementById("lineup"),(W,H)=>{const gap=14,tot=ships.reduce((t,sh)=>t+sh.L,0)+gap*(ships.length-1),s=Math.min((W-32)/tot,(H-110)/155),base=H-34;let x=16+(W-32-tot*s)/2,o=`<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--soft)" stroke-opacity=".5"/>`;
  ships.forEach((sh,i)=>{const sx=sh.L*s,sy=sh.H*s,cx=x+sx/2,cy=base-sy/2;o+=hull(sh.side,P,cx,cy,Math.max(sx,2),Math.max(sy,1.5));const ly=base-155*s-22-(i<3?(2-i)*22:0);o+=`<line x1="${f(cx)}" y1="${f(base-sy-3)}" x2="${f(cx)}" y2="${f(ly+8)}" stroke="var(--soft)" stroke-opacity=".7"/><circle cx="${f(cx)}" cy="${f(ly)}" r="10" fill="var(--bg)" stroke="var(--line)"/><text x="${f(cx)}" y="${f(ly+4.5)}" text-anchor="middle">${i+1}</text>`;x+=sx+gap*s});
  return o+bar(16,H-12,s,W*.3)});
 
-fig(document.getElementById("st-front"),(W,H)=>{const s=(Math.min(W,H-30)-30)/(2*R),cx=W/2,cy=(H-24)/2,am=ships[5];let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((R-6)*s)}" fill="none" stroke="var(--coral)" stroke-width="${f(Math.max(3,12*s))}"/>`;
+fig(document.getElementById("st-front"),(W,H)=>{const s=(Math.min(W,H-30)-30)/(2*R),cx=W/2,cy=(H-24)/2,am=ships.find(x=>x.id==="amiral");let o=`<circle cx="${f(cx)}" cy="${f(cy)}" r="${f((R-6)*s)}" fill="none" stroke="var(--coral)" stroke-width="${f(Math.max(3,12*s))}"/>`;
  for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;o+=`<line x1="${f(cx+Math.cos(a)*16*s)}" y1="${f(cy+Math.sin(a)*16*s)}" x2="${f(cx+Math.cos(a)*(R-12)*s)}" y2="${f(cy+Math.sin(a)*(R-12)*s)}" stroke="var(--line)" stroke-width="1.5"/>`}
  o+=`<polygon points="${P(am.side,cx,cy,am.L*s,am.H*s)}" fill="none" stroke="var(--sky)" stroke-dasharray="4 4"/><circle cx="${f(cx)}" cy="${f(cy)}" r="${f(Math.max(5,16*s))}" fill="var(--deep)" stroke="var(--line)"/>`;
  o+=`<text x="${f(cx)}" y="${f(cy+am.H*s/2+16)}" text-anchor="middle" fill="var(--sky)">arche, 155 m</text>`+dimH(cx-R*s,cx+R*s,cy+R*s+12,"448 m de diamètre");
