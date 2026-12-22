@@ -7,7 +7,8 @@ ROUTES={"1orabdqpurXw2nr8rHYUJd":"/docs/cultures.html","2FD5vwMFkfgTPiHpWLn1CE":
 "C4DKmXCKK4yQD19B328QGf":"/docs/robots.html","K7RdiMH2Xvdk4z8AxdhMKz":"/docs/theories.html",
 "RyjtYw5EAbveYnDV8akZkk":"/vaisseaux-3d.html","T1oLKGWzu5twbm6KPyK8Kj":"/docs/droit.html",
 "VfN8pkt5Jkg9bY8TFCut7v":"/docs/vaisseaux.html","Aqnp8WnxWXAe3yK13bojcA":"/docs/medecine.html",
-"WRACZQ3MHHiCjjhXhw1tvi":"/docs/armes-armure.html#armes","KMx4zgFEutDBSidVqMrUWa":"/docs/armes-armure.html#armure"}
+"WRACZQ3MHHiCjjhXhw1tvi":"/docs/armes-armure.html#armes","KMx4zgFEutDBSidVqMrUWa":"/docs/armes-armure.html#armure",
+"T5pR1NBtpPYHWfRLoJmNd7":"/docs/routes.html"}
 def relink(s):
     return re.sub(r'https://claude\.ai/artifact/([A-Za-z0-9]+)', lambda m: ROUTES.get(m.group(1), "/"), s)
 # slug, title, short, file, group
@@ -20,6 +21,7 @@ DOCS=[
 ("fiches","Fiches planétaires : les mondes candidats","Fiches planétaires","Fiches planétaires les mondes candidats.md","Mondes"),
 ("cultures","Cultures, langues et biologie des colonies","Cultures et langues","Cultures, langues et biologie des colonies (3737).md","Mondes"),
 ("droit","Droit et géopolitique de l'univers","Droit et géopolitique","Droit et géopolitique de l'univers.md","Mondes"),
+("routes","Routes galactiques de 3737","Routes galactiques","Routes galactiques de 3737.md","Mondes"),
 ("choix","Choix à faire (tous tranchés)","Les 80 choix","Choix à faire.html","Mondes"),
 ]
 PAGES=[("carte-terre","La Terre en 3737","carte-3737","Cartes"),("carte-colonies","Carte des colonies","carte-galactique","Cartes"),
@@ -103,7 +105,7 @@ desc={"carte-terre":"Mappemonde de 3737 : mers montées, blocs et capitales.","c
 for s,t,src,g in PAGES: cards.append(card("/%s.html"%s,t,desc[s],g))
 dd={"vaisseaux":"Classes, stations orbitales, moteur galactique à un million de c.","armes-armure":"L'Égide et ses 7 couches, puis les armes : individuelles, intégrées, embarquées, guerre spatiale.",
 "robots":"IA étroites, IA de bord, interdits et robots.","theories":"24 théories compatibles avec la physique connue.","medecine":"Cryo, organes, implants, droit génétique.",
-"fiches":"Les exoplanètes réelles colonisées en 3737.","cultures":"Fondateurs, langues, Foi de la Maintenance, corps des colons.","droit":"Métropole, compagnies à charte, traités et conflits.","choix":"Les 80 décisions qui fixent l'univers."}
+"fiches":"Les exoplanètes réelles colonisées en 3737.","cultures":"Fondateurs, langues, Foi de la Maintenance, corps des colons.","droit":"Métropole, compagnies à charte, traités et conflits.","routes":"Les routes du MG : artères, lignes, tournées, relais et routes grises.","choix":"Les 80 décisions qui fixent l'univers."}
 for s,t,sh,f,g in DOCS: cards.append(card("/docs/%s.html"%s,sh,dd[s],g))
 home=f'''<header class="hero"><div class="yr">An 3737</div><h1>Encyclopédie de l'univers</h1><p>Hard SF, un seul miracle : le moteur galactique. Tout le reste suit la physique connue. Les dossiers, les cartes et les vaisseaux du roman, au même endroit.</p></header>
 <section class="cards">{''.join(cards)}</section><footer>Univers créé par Valentin · Légende des dossiers : [RÉEL] · [RECHERCHE] · [SPÉCULATIF] · [CHOIX]</footer>'''
